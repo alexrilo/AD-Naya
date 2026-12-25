@@ -1,0 +1,14 @@
+project_id = "naya"
+
+[functions.register-coach]
+verify_jwt = true
+
+[functions.send-medical-notice]
+verify_jwt = true
+
+[functions.gmail-settings]
+verify_jwt = true
+
+# Google returns without an AD Naya session. Only a pending state can redirect.
+[functions.gmail-callback]
+verify_jwt = false

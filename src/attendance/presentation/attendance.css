@@ -1,0 +1,113 @@
+.attendance-heading p {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-weight: 750;
+}
+
+.attendance-form {
+  max-inline-size: 60rem;
+  padding-block-start: 1.35rem;
+}
+
+.attendance-summary {
+  border-bottom: 1px solid var(--workspace-divider);
+  padding-block-end: 1.15rem;
+}
+
+.attendance-summary p {
+  margin: 0;
+  font-weight: 800;
+}
+
+.attendance-summary p + p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.attendance-player {
+  min-width: 0;
+  margin: 1.1rem 0 0;
+  padding: 0.2rem 0 1.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--workspace-divider);
+}
+
+.attendance-player legend {
+  padding: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.attendance-player small {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.attendance-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 8rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.attendance-fields :is(select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.7rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--ink);
+  background: var(--field);
+  font: inherit;
+}
+
+.attendance-fields :is(select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.attendance-fields textarea {
+  resize: vertical;
+}
+
+.attendance-fields :is(select, textarea):disabled {
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.attendance-actions .primary-button {
+  width: auto;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 41rem) {
+  .attendance-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attendance-note {
+    grid-column: 1 / -1;
+  }
+
+  .attendance-actions {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    padding-block: 0.65rem max(0.65rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--workspace-divider);
+    background: var(--surface);
+  }
+
+  .attendance-actions .primary-button {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .attendance-fields :is(select, textarea) {
+    scroll-margin-bottom: 8rem;
+  }
+}

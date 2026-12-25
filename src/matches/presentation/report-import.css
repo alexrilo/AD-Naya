@@ -1,0 +1,199 @@
+.report-import {
+  margin-block: 1.15rem;
+  padding: 1rem;
+  border: 1px solid var(--workspace-divider);
+  border-radius: 0.85rem;
+  background: var(--field);
+}
+
+.report-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.report-import .report-heading h3,
+.report-review h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.report-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 0;
+}
+
+.report-images,
+.report-complete {
+  grid-column: 1 / -1;
+}
+
+.report-file-picker {
+  position: relative;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.report-file-picker:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.report-file-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.report-options:disabled .report-file-picker {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.report-files {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.report-files li {
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--workspace-divider);
+  overflow-wrap: anywhere;
+}
+
+.report-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: 0.25rem;
+}
+
+.report-review summary {
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.report-review summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.report-complete {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.report-complete input[type='checkbox'] {
+  width: 1rem;
+  min-height: 1rem;
+  flex: none;
+  accent-color: var(--action);
+}
+
+.report-review {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--workspace-divider);
+}
+
+.report-match-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.report-match-details dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.report-match-details dd {
+  margin: 0.15rem 0 0;
+  font-weight: 750;
+}
+
+.report-apply {
+  margin-block-start: 0.85rem;
+}
+
+.report-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  padding-block-end: 0.85rem;
+  border-bottom: 1px solid var(--workspace-divider);
+  overflow-wrap: anywhere;
+}
+
+.report-lineup {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.report-row p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+.report-row .report-suggested {
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.report-add-player {
+  justify-self: start;
+}
+
+.report-player-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 0.85rem;
+  color: var(--ink);
+  background: var(--field);
+}
+
+.report-player-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
+}
+
+.report-player-dialog .workspace-editor {
+  margin: 0;
+}
+
+.report-player-dialog #player-editor-description {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 38rem) {
+  .report-options,
+  .report-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

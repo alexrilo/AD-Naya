@@ -1,0 +1,112 @@
+.director-notifications { margin-left: auto; }
+.medical-bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+}
+.medical-bell b {
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  line-height: 1.5rem;
+  border-radius: 1rem;
+  background: var(--action);
+  color: var(--field);
+  font-size: 0.8rem;
+}
+.medical-dialog {
+  width: min(100% - 2rem, 34rem);
+  max-width: none;
+  max-height: 85dvh;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: var(--field);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.medical-dialog::backdrop { background: rgb(24 22 25 / 46%); }
+.medical-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 1.15rem 0;
+  border-bottom: 2px solid var(--ink);
+  background: var(--field);
+}
+.medical-dialog h2 { margin: 0; font-size: 1.65rem; line-height: 1.2; letter-spacing: -0.035em; }
+.medical-content { padding-bottom: 1.2rem; }
+.medical-group h3 { margin: 1.25rem 0 0.2rem; font-size: 1rem; }
+.medical-group h3 span, .medical-deadline time { color: var(--muted); }
+.medical-group ul { list-style: none; margin: 0; padding: 0; }
+.medical-group li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--workspace-divider);
+  padding: 0.85rem 0 0.3rem;
+  overflow-wrap: anywhere;
+}
+.medical-group li > div { display: grid; gap: 0.25rem; }
+.medical-group [data-read="false"] .alert-player::before {
+  content: '';
+  display: inline-block;
+  margin-right: 0.5rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--action);
+  border-radius: 50%;
+  vertical-align: 0.08em;
+}
+.medical-group [data-read="true"] .alert-player { font-weight: 550; color: var(--muted); }
+.medical-group li > .medical-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.medical-actions button {
+  min-height: 2.75rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.medical-actions button:last-child { color: var(--action-active); }
+.medical-actions button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.medical-actions button:disabled { color: var(--muted); cursor: wait; }
+.medical-feedback {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--field);
+  border-top: 1px solid var(--border);
+  padding: 0.8rem 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.medical-feedback span { flex: 1 1 10rem; }
+.medical-feedback p { width: 100%; margin: 0; color: var(--action-active); }
+.medical-group a { justify-self: start; color: var(--muted); font-size: 0.875rem; text-underline-offset: 0.18em; }
+.medical-deadline { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 0.875rem; }
+.medical-deadline [data-urgent] { color: var(--action-active); }
+@media (max-width: 54rem) {
+  .medical-bell span { display: none; }
+  .medical-bell { min-width: 2.875rem; padding-inline: 0.55rem; }
+}
+@media (max-width: 34rem) {
+  .medical-dialog { padding-inline: 1rem; }
+  .medical-dialog h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+  .medical-dialog header, .medical-group li { gap: 0.5rem; }
+}

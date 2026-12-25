@@ -1,0 +1,71 @@
+.notice-trigger:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  min-height: 2.75rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--action-active);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.notice-trigger svg { flex: none; }
+.notice-trigger:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.notice-dialog {
+  width: min(100% - 2rem, 36rem);
+  max-width: none;
+  max-height: 90dvh;
+  border: none;
+  border-radius: 0.85rem;
+  background: var(--field);
+  color: var(--ink);
+  padding: clamp(1rem, 3vw, 1.65rem);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.notice-dialog::backdrop { background: rgb(24 22 25 / 46%); }
+.notice-dialog h2 { font-size: 1.65rem; line-height: 1.18; letter-spacing: -0.035em; margin: 0; }
+.notice-dialog header { border-bottom: 2px solid var(--ink); padding-bottom: 0.85rem; }
+.notice-dialog header p { margin: 0.35rem 0 0; color: var(--muted); }
+.notice-dialog dl { font-size: 0.875rem; margin-block: 0.85rem; }
+.notice-dialog dl div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; }
+.notice-dialog dl div + div { margin-top: 0.4rem; }
+.notice-dialog dd { margin: 0; font-weight: 750; }
+.notice-dialog dt, .notice-file small { color: var(--muted); }
+.notice-message {
+  white-space: pre-line;
+  margin: 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--workspace-divider);
+  font-size: 0.875rem;
+}
+.notice-file { display: grid; gap: 0.45rem; margin-top: 1rem; }
+.notice-file label { font-size: 0.875rem; font-weight: 800; }
+.notice-file input { width: 100%; min-width: 0; font-size: 0.875rem; }
+.notice-file input::file-selector-button {
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding-inline: 0.7rem;
+  margin-right: 0.7rem;
+  border-radius: 0.45rem;
+  min-height: 2.75rem;
+}
+.notice-file > div, .notice-dialog footer { display: flex; align-items: center; gap: 0.65rem; }
+.notice-file > div { justify-content: space-between; }
+.notice-file a { color: var(--focus); font-size: 0.875rem; text-underline-offset: 0.15rem; }
+.notice-setup { margin-top: 1rem; font-size: 0.875rem; }
+.notice-history { margin-block: 0.75rem; font-size: 0.875rem; }
+.notice-history summary { cursor: pointer; font-weight: 750; padding-block: 0.5rem; }
+.notice-dialog footer { margin-top: 1.25rem; flex-wrap: wrap; }
+.notice-dialog footer .primary-button { margin: 0; }
+@media (max-width: 38rem) {
+  .workspace-row:has(.notice-trigger:not([hidden])) { align-items: start; flex-direction: column; gap: 0.25rem; }
+  .workspace-row:has(.notice-trigger:not([hidden])) .workspace-row-actions { flex-direction: row; }
+}

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T10:13:59.759Z",
+  "title": "Design System: AD Naya",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Rojo de la equipación",
+        "tonalRamp": [
+          "oklch(15% 0.043 25)",
+          "oklch(26% 0.087 25)",
+          "oklch(38% 0.126 25)",
+          "oklch(50% 0.167 25)",
+          "oklch(62% 0.169 25)",
+          "oklch(74% 0.124 25)",
+          "oklch(85% 0.077 25)",
+          "oklch(95% 0.03 25)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Rojo al pasar el puntero",
+        "tonalRamp": [
+          "oklch(15% 0.039 25.4)",
+          "oklch(26% 0.079 25.4)",
+          "oklch(38% 0.115 25.4)",
+          "oklch(50% 0.152 25.4)",
+          "oklch(62% 0.154 25.4)",
+          "oklch(74% 0.113 25.4)",
+          "oklch(85% 0.07 25.4)",
+          "oklch(95% 0.027 25.4)"
+        ]
+      },
+      "primary-active": {
+        "role": "primary",
+        "displayName": "Rojo al pulsar",
+        "tonalRamp": [
+          "oklch(15% 0.033 23.9)",
+          "oklch(26% 0.065 23.9)",
+          "oklch(38% 0.095 23.9)",
+          "oklch(50% 0.126 23.9)",
+          "oklch(62% 0.127 23.9)",
+          "oklch(74% 0.093 23.9)",
+          "oklch(85% 0.058 23.9)",
+          "oklch(95% 0.022 23.9)"
+        ]
+      },
+      "primary-pending": {
+        "role": "primary",
+        "displayName": "Rojo apagado durante el envío",
+        "tonalRamp": [
+          "oklch(15% 0.02 12.5)",
+          "oklch(26% 0.041 12.5)",
+          "oklch(38% 0.059 12.5)",
+          "oklch(50% 0.078 12.5)",
+          "oklch(62% 0.079 12.5)",
+          "oklch(74% 0.058 12.5)",
+          "oklch(85% 0.036 12.5)",
+          "oklch(95% 0.014 12.5)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Azul del escudo",
+        "tonalRamp": [
+          "oklch(15% 0.037 274.1)",
+          "oklch(26% 0.074 274.1)",
+          "oklch(38% 0.108 274.1)",
+          "oklch(50% 0.143 274.1)",
+          "oklch(62% 0.145 274.1)",
+          "oklch(74% 0.106 274.1)",
+          "oklch(85% 0.066 274.1)",
+          "oklch(95% 0.025 274.1)"
+        ]
+      },
+      "error": {
+        "role": "primary",
+        "displayName": "Rojo de error",
+        "tonalRamp": [
+          "oklch(15% 0.037 24.1)",
+          "oklch(26% 0.074 24.1)",
+          "oklch(38% 0.108 24.1)",
+          "oklch(50% 0.143 24.1)",
+          "oklch(62% 0.144 24.1)",
+          "oklch(74% 0.106 24.1)",
+          "oklch(85% 0.066 24.1)",
+          "oklch(95% 0.025 24.1)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Negro tinta",
+        "tonalRamp": [
+          "oklch(15% 0.001 314.7)",
+          "oklch(26% 0.003 314.7)",
+          "oklch(38% 0.004 314.7)",
+          "oklch(50% 0.006 314.7)",
+          "oklch(62% 0.006 314.7)",
+          "oklch(74% 0.004 314.7)",
+          "oklch(85% 0.003 314.7)",
+          "oklch(95% 0.001 314.7)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris oscuro",
+        "tonalRamp": [
+          "oklch(15% 0.003 320.6)",
+          "oklch(26% 0.005 320.6)",
+          "oklch(38% 0.007 320.6)",
+          "oklch(50% 0.01 320.6)",
+          "oklch(62% 0.01 320.6)",
+          "oklch(74% 0.007 320.6)",
+          "oklch(85% 0.004 320.6)",
+          "oklch(95% 0.002 320.6)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanco cálido",
+        "tonalRamp": [
+          "oklch(15% 0.001 84.6)",
+          "oklch(26% 0.001 84.6)",
+          "oklch(38% 0.002 84.6)",
+          "oklch(50% 0.002 84.6)",
+          "oklch(62% 0.002 84.6)",
+          "oklch(74% 0.002 84.6)",
+          "oklch(85% 0.001 84.6)",
+          "oklch(95% 0 84.6)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Gris de borde",
+        "tonalRamp": [
+          "oklch(15% 0.003 330.2)",
+          "oklch(26% 0.005 330.2)",
+          "oklch(38% 0.008 330.2)",
+          "oklch(50% 0.01 330.2)",
+          "oklch(62% 0.01 330.2)",
+          "oklch(74% 0.008 330.2)",
+          "oklch(85% 0.005 330.2)",
+          "oklch(95% 0.002 330.2)"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Rosa tenue",
+        "tonalRamp": [
+          "oklch(15% 0.003 4.8)",
+          "oklch(26% 0.005 4.8)",
+          "oklch(38% 0.008 4.8)",
+          "oklch(50% 0.01 4.8)",
+          "oklch(62% 0.01 4.8)",
+          "oklch(74% 0.008 4.8)",
+          "oklch(85% 0.005 4.8)",
+          "oklch(95% 0.002 4.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Título de pantalla",
+        "purpose": "Encabeza la tarea o el estado de sesión."
+      },
+      "headline-compact": {
+        "displayName": "Título de pantalla compacto",
+        "purpose": "Se aplica hasta 47rem de ancho."
+      },
+      "title": {
+        "displayName": "Nombre del club",
+        "purpose": "Identifica al club junto al símbolo."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto de apoyo y valores de campo."
+      },
+      "action": {
+        "displayName": "Acción",
+        "purpose": "Texto del botón principal."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Identifica el campo por encima del control."
+      },
+      "feedback": {
+        "displayName": "Error",
+        "purpose": "Presenta el mensaje en el flujo del formulario."
+      },
+      "caption": {
+        "displayName": "Pie",
+        "purpose": "Texto al pie del acceso."
+      }
+    },
+    "motion": [
+      {
+        "name": "transicion-boton-principal",
+        "value": "background-color 160ms ease-out",
+        "purpose": "Suaviza el cambio de rojo del botón principal. Se desactiva con la preferencia de movimiento reducido."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compacto",
+        "value": "47rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal del formulario o de la sesión.",
+      "html": "<button class=\"ds-button\" type=\"button\">Iniciar sesión</button>",
+      "css": ".ds-button { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem; border: 1px solid transparent; border-radius: 0.45rem; color: var(--field, #fff); background: var(--action, #bf1825); font: 800 1rem/1.5 'Manrope Variable', sans-serif; cursor: pointer; transition: background-color 160ms ease-out; }\n.ds-button:hover:not(:disabled) { background: var(--action-hover, #a6101c); }\n.ds-button:active:not(:disabled) { background: var(--action-active, #86131c); }\n.ds-button:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: 3px; }\n.ds-button:disabled { background: #96515a; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Botón principal durante el envío",
+      "kind": "button",
+      "refersTo": "button-primary-pending",
+      "description": "Estado deshabilitado mientras se procesa la acción.",
+      "html": "<button class=\"ds-button\" type=\"button\" disabled>Iniciando sesión…</button>",
+      "css": ".ds-button { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem; border: 1px solid transparent; border-radius: 0.45rem; color: var(--field, #fff); background: var(--action, #bf1825); font: 800 1rem/1.5 'Manrope Variable', sans-serif; cursor: pointer; transition: background-color 160ms ease-out; }\n.ds-button:hover:not(:disabled) { background: var(--action-hover, #a6101c); }\n.ds-button:active:not(:disabled) { background: var(--action-active, #86131c); }\n.ds-button:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: 3px; }\n.ds-button:disabled { background: #96515a; cursor: wait; }\n@media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Campo de correo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo con etiqueta visible y un ejemplo de formato.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-email\">Correo electrónico</label><input class=\"ds-input\" id=\"ds-email\" name=\"email\" type=\"email\" autocomplete=\"username\" placeholder=\"nombre@club.es\" required></div>",
+      "css": ".ds-field { display: grid; gap: 0.4rem; color: var(--ink, #181619); font: 500 1rem/1.5 'Manrope Variable', sans-serif; }\n.ds-label { font-size: 0.875rem; font-weight: 750; }\n.ds-input { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border, #8f888e); border-radius: 0.45rem; color: var(--ink, #181619); background: var(--field, #fff); font: inherit; caret-color: var(--action, #bf1825); }\n.ds-input::placeholder { color: var(--muted, #585359); }\n.ds-input:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: 3px; }\n.ds-input[aria-invalid=\"true\"] { border-color: var(--error, #9c1420); }"
+    },
+    {
+      "name": "Campo de contraseña",
+      "kind": "input",
+      "refersTo": "input-password",
+      "description": "Campo con un control de visibilidad integrado.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-password\">Contraseña</label><div class=\"ds-password\"><input class=\"ds-input\" id=\"ds-password\" name=\"password\" type=\"password\" autocomplete=\"current-password\" required><button class=\"ds-visibility\" type=\"button\" aria-label=\"Mostrar contraseña\" aria-controls=\"ds-password\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/></svg></button></div></div>",
+      "css": ".ds-field { display: grid; gap: 0.4rem; color: var(--ink, #181619); font: 500 1rem/1.5 'Manrope Variable', sans-serif; }\n.ds-label { font-size: 0.875rem; font-weight: 750; }\n.ds-input { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border, #8f888e); border-radius: 0.45rem; color: var(--ink, #181619); background: var(--field, #fff); font: inherit; caret-color: var(--action, #bf1825); }\n.ds-input::placeholder { color: var(--muted, #585359); }\n.ds-input:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: 3px; }\n.ds-input[aria-invalid=\"true\"] { border-color: var(--error, #9c1420); }\n.ds-password { position: relative; }\n.ds-password .ds-input { padding-inline-end: 3.5rem; }\n.ds-visibility { position: absolute; inset-inline-end: 0.25rem; inset-block-start: 50%; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; transform: translateY(-50%); border: 0; border-radius: 0.3rem; color: var(--muted, #585359); background: transparent; cursor: pointer; }\n.ds-visibility:hover, .ds-visibility:active { color: var(--action, #bf1825); background: #f7ecee; }\n.ds-visibility:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: -2px; }"
+    },
+    {
+      "name": "Validación de campo",
+      "kind": "input",
+      "refersTo": "form-error",
+      "description": "Borde y mensaje de error con una relación explícita con el campo.",
+      "html": "<div class=\"ds-validation\"><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-invalid-email\">Correo electrónico</label><input class=\"ds-input\" id=\"ds-invalid-email\" type=\"email\" value=\"nombre@\" aria-invalid=\"true\" aria-describedby=\"ds-email-error\" required></div><p class=\"ds-error\" id=\"ds-email-error\" role=\"alert\">Introduce un correo electrónico válido.</p></div>",
+      "css": ".ds-field { display: grid; gap: 0.4rem; color: var(--ink, #181619); font: 500 1rem/1.5 'Manrope Variable', sans-serif; }\n.ds-label { font-size: 0.875rem; font-weight: 750; }\n.ds-input { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border, #8f888e); border-radius: 0.45rem; color: var(--ink, #181619); background: var(--field, #fff); font: inherit; caret-color: var(--action, #bf1825); }\n.ds-input::placeholder { color: var(--muted, #585359); }\n.ds-input:focus-visible { outline: 2px solid var(--focus, #211a86); outline-offset: 3px; }\n.ds-input[aria-invalid=\"true\"] { border-color: var(--error, #9c1420); }\n.ds-validation { display: grid; gap: 1.2rem; }\n.ds-error { margin: 0; color: var(--error, #9c1420); font: 700 0.875rem/1.5 'Manrope Variable', sans-serif; }"
+    },
+    {
+      "name": "Marca AD Naya",
+      "kind": "custom",
+      "refersTo": "brand-mark",
+      "description": "Símbolo del medio campo junto al nombre del club.",
+      "html": "<header class=\"ds-brand\"><span class=\"ds-mark\" aria-hidden=\"true\"></span><span>AD Naya</span></header>",
+      "css": ".ds-brand { display: flex; align-items: center; gap: 0.65rem; width: fit-content; color: var(--ink, #181619); font: 800 1.65rem/1 'Manrope Variable', sans-serif; letter-spacing: -0.035em; }\n.ds-mark { box-sizing: border-box; position: relative; display: grid; place-items: center; width: 2.15rem; aspect-ratio: 1; border: 1.5px solid currentColor; border-radius: 0.35rem; color: var(--action, #bf1825); }\n.ds-mark::before, .ds-mark::after { position: absolute; content: ''; }\n.ds-mark::before { width: 1px; height: 100%; background: currentColor; }\n.ds-mark::after { box-sizing: border-box; width: 0.84rem; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Grada de barrio",
+    "overview": "La equipación del AD Naya aporta el rojo y el negro. El símbolo de marca recoge la línea del medio y el círculo central del campo. Cuando aparece en el acceso, la fotografía en blanco y negro vuelve a mostrar ese mismo encuadre.\n\nLa interfaz da prioridad a la tarea con fondo cálido, texto oscuro y controles de lectura rápida. Una sola familia tipográfica distingue los títulos, las etiquetas y las acciones mediante el tamaño y el peso.",
+    "keyCharacteristics": [
+      "Rojo de la equipación para la marca y la acción principal.",
+      "Azul del escudo para localizar el foco del teclado.",
+      "Controles de esquinas discretas sobre superficies planas."
+    ],
+    "rules": [
+      {
+        "name": "Regla de foco azul",
+        "body": "Reserva el azul del escudo para el contorno del foco visible.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do conserva las etiquetas visibles y la altura común de campos y botón principal.",
+      "Do acompaña el borde de error con un mensaje conectado al campo cuando el error corresponde a ese campo."
+    ],
+    "donts": [
+      "Don't uses el azul del foco como color de relleno de botones."
+    ]
+  }
+}

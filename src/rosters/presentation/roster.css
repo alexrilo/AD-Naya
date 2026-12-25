@@ -1,0 +1,12 @@
+.roster-jersey-field {
+  max-inline-size: 9rem;
+}
+
+.roster-medical-field {
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--workspace-divider);
+}
+
+.roster-medical-field input { min-width: 0; }
+.roster-medical-field small { color: var(--muted); }

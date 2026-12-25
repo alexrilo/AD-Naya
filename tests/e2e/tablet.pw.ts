@@ -1,0 +1,102 @@
+import { test, expect } from '@playwright/test'
+import { cadete, coachA, createClubFixture, director, queryAs } from '../database/clubFixture'
+import { capture, signIn } from './browserFlow'
+import { coachEmail, connectSupabaseFixture } from './supabaseFixture'
+
+test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 } })
+
+test('tablet gestures, pen, rotation and autosave on the training board', async ({ page }) => {
+  const database = await createClubFixture()
+  try {
+    await queryAs(database, director, `
+      insert into public.players (team_id, first_name, last_name, jersey_number)
+      values ($1, 'Álex', 'Martín', '8'), ($1, 'Dani', 'López', '5'), ($1, 'Hugo', 'Ruiz', '10')
+    `, [cadete])
+    await queryAs(database, coachA, 'select public.save_training_plan($1, null, null, $2, $3)', [
+      cadete, '2026-12-10', JSON.stringify([{ name: 'Rondo', description: '' }]),
+    ])
+    await connectSupabaseFixture(page.context(), database)
+    await page.goto('/')
+    await signIn(page, coachEmail)
+    await page.getByRole('link', { name: 'Entrenamientos de Cadete A' }).tap()
+    await page.getByText('Ver ejercicios').tap()
+    await page.getByRole('link', { name: 'Pizarra de Rondo' }).tap()
+    await page.getByRole('button', { name: 'Pantalla completa', exact: true }).tap()
+    const field = page.getByRole('group', { name: 'Campo táctico' })
+    const bounds = (await field.boundingBox())!
+    expect(bounds.width).toBeGreaterThan(640)
+    expect(bounds.y + bounds.height).toBeLessThan(768)
+    const touch = await page.context().newCDPSession(page)
+    const at = (x: number, y: number) => ({ x: bounds.x + x * bounds.width, y: bounds.y + y * bounds.height })
+    const end = () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.getByText('Arrastrar desde la plantilla').tap()
+    const chip = (await page.getByRole('button', { name: 'Colocar a Álex Martín' }).boundingBox())!
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: chip.x + 22, y: chip.y + 22 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(0.27, 0.35)] })
+    await end()
+    const player = field.getByRole('button', { name: 'Álex Martín', exact: true })
+    await expect(player).toHaveAttribute('style', /left: 27%/)
+    await page.getByRole('button', { name: 'Dibujar pase' }).tap()
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0.4, 0.5), at(0.6, 0.5)] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(0.3, 0.5), at(0.7, 0.5)] })
+    await end()
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(bounds.width * 1.8)
+    const beforePan = (await field.boundingBox())!.x
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0.3, 0.5), at(0.7, 0.5)] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(0.4, 0.5), at(0.8, 0.5)] })
+    await end()
+    await expect.poll(async () => (await field.boundingBox())!.x).toBeGreaterThan(beforePan + 30)
+    await expect(page.getByText(/Marca el inicio/)).toBeVisible()
+    await page.getByRole('button', { name: 'Ajustar campo' }).tap()
+    await page.getByRole('button', { name: 'Mover jugadores' }).tap()
+    await touch.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at(0.27, 0.35), pointerType: 'pen', button: 'left', buttons: 1 })
+    await touch.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at(0.37, 0.45), pointerType: 'pen', buttons: 1 })
+    await touch.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at(0.37, 0.45), pointerType: 'pen', button: 'left' })
+    await expect(player).toHaveAttribute('style', /left: 37%/)
+    await page.getByRole('button', { name: 'Dibujar pase' }).tap()
+    await field.tap({ position: { x: bounds.width * 0.42, y: bounds.height * 0.45 } })
+    await field.tap({ position: { x: bounds.width * 0.67, y: bounds.height * 0.3 } })
+    await expect(field.locator('.pitch-arrow-number')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Mover jugadores' }).tap()
+    await expect(page.getByText('Pizarra guardada.', { exact: true }).last()).toBeVisible()
+    await capture(page, '09c-pizarra-tablet')
+    await touch.send('Emulation.setDeviceMetricsOverride', {
+      width: 768, height: 1024, screenWidth: 768, screenHeight: 1024, mobile: true, deviceScaleFactor: 1,
+      screenOrientation: { angle: 0, type: 'portraitPrimary' },
+    })
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(680)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
+    await expect(player).toHaveAttribute('style', /left: 37%/)
+    await page.getByRole('button', { name: 'Salir de pantalla completa' }).tap()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.reload()
+    await expect(player).toHaveAttribute('style', /left: 37%/)
+    await expect(field.locator('.pitch-arrow-number')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Pantalla completa', exact: true }).tap()
+    await page.getByText('Arrastrar desde la plantilla').tap()
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(680)
+    await capture(page, '09d-pizarra-tablet-vertical')
+    await page.getByRole('button', { name: 'Salir de pantalla completa' }).tap()
+    await page.getByRole('link', { name: 'Volver a entrenamientos' }).tap()
+    await page.getByRole('button', { name: 'Nuevo plan' }).tap()
+    await page.getByRole('button', { name: 'Añadir ejercicio' }).tap()
+    await page.getByLabel('Nombre', { exact: true }).fill('Prueba')
+    await page.getByRole('button', { name: 'Configurar pizarra' }).tap()
+    await page.evaluate(() => { Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined }) })
+    await page.getByRole('button', { name: 'Pantalla completa', exact: true }).tap()
+    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(680)
+    await page.getByRole('button', { name: 'Añadir cono' }).tap()
+    await page.reload()
+    await page.getByRole('button', { name: 'Nuevo plan' }).tap()
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Prueba')
+    await page.getByRole('button', { name: 'Editar pizarra' }).tap()
+    await expect(field.getByRole('button', { name: 'Cono' })).toBeVisible()
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).tap()
+    await page.getByRole('button', { name: 'Nuevo plan' }).tap()
+    await expect(page.getByText('Ejercicio 1', { exact: true })).toHaveCount(0)
+  } finally {
+    await page.close()
+    await database.close()
+  }
+})

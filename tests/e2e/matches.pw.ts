@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test'
+import { cadete, createClubFixture, director, infantil, queryAs } from '../database/clubFixture'
+import { capture, signIn } from './browserFlow'
+import { coachEmail, connectSupabaseFixture } from './supabaseFixture'
+
+test('a coach records, reopens and edits a match for an assigned team', async ({ page }) => {
+  const database = await createClubFixture()
+  try {
+    await queryAs(database, director, `
+      insert into public.players (team_id, first_name, last_name, jersey_number)
+      values ($1, 'Alex', 'Martín', '8'), ($1, 'Hugo', 'Ruiz', '10'), ($1, 'Julia', 'Sánchez', '4')
+    `, [cadete])
+    await queryAs(database, director, "select public.save_team_match($1, $2, 0, 7, 'Infantil Norte', 0, 1, '[]')", [
+      infantil, '40000000-0000-4000-8000-000000000001',
+    ])
+    await database.query(`
+      insert into public.team_matches (id, team_id, round, opponent)
+      values ('40000000-0000-4000-8000-000000000002', $1, 6, 'CD Robles')
+    `, [cadete])
+    await connectSupabaseFixture(page.context(), database)
+    await page.goto('/')
+    await signIn(page, coachEmail)
+    await page.getByRole('link', { name: 'Partidos de Cadete A' }).click()
+    await page.getByRole('button', { name: 'Nuevo partido' }).click()
+    await page.getByLabel('Jornada').fill('7')
+    await page.getByLabel('Rival', { exact: true }).fill('CD Alameda')
+    await page.getByLabel('Goles del equipo').fill('3')
+    await page.getByLabel('Goles del rival').fill('1')
+    const alex = page.getByRole('group', { name: /Alex Martín/ })
+    const hugo = page.getByRole('group', { name: /Hugo Ruiz/ })
+    const julia = page.getByRole('group', { name: /Julia Sánchez/ })
+    await expect(alex.getByLabel('Nota', { exact: true })).toBeDisabled()
+    await alex.getByLabel('Minutos').fill('70')
+    await alex.getByLabel('Goles').fill('2')
+    await alex.getByLabel('Amarillas').fill('1')
+    await alex.getByLabel('Nota', { exact: true }).selectOption('8')
+    await alex.getByLabel('Observación (opcional)').fill('Buen desmarque al espacio.')
+    await hugo.getByLabel('Minutos').fill('45')
+    await hugo.getByLabel('Rojas').fill('1')
+    await julia.getByLabel('Observación (opcional)').fill('No entró al campo.')
+    await expect(page.getByText('2 de 3 goles del equipo anotados en las fichas')).toBeVisible()
+    await page.getByRole('button', { name: 'Guardar partido' }).click()
+    await expect(page.getByRole('alert')).toContainText('Los goles de los jugadores deben sumar')
+    await capture(page, '25-goles-no-coinciden', true)
+    await page.getByLabel('Goles del equipo').fill('2')
+    await page.getByRole('button', { name: 'Guardar partido' }).click()
+    await expect(page.getByText('Partido guardado.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'CD Alameda' })).toBeVisible()
+    await expect(page.getByText('Jornada 7 · AD Naya 2–1')).toBeVisible()
+    await capture(page, '15-partidos-guardados')
+
+    await page.reload()
+    await page.getByRole('button', { name: /abrir partido contra CD Alameda/i }).click()
+    await expect(page.getByLabel('Goles del equipo')).toHaveValue('2')
+    await expect(page.getByLabel('Goles del rival')).toHaveValue('1')
+    await expect(alex.getByLabel('Goles')).toHaveValue('2')
+    await expect(alex.getByLabel('Amarillas')).toHaveValue('1')
+    await expect(alex.getByLabel('Nota', { exact: true })).toHaveValue('8')
+    await expect(hugo.getByLabel('Rojas')).toHaveValue('1')
+    await expect(julia.getByLabel('Nota', { exact: true })).toBeDisabled()
+    await expect(julia.getByLabel('Observación (opcional)')).toHaveValue('No entró al campo.')
+    await capture(page, '16-ficha-de-partido', true)
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await expect(page.getByRole('button', { name: 'Guardar partido' })).toBeInViewport()
+    }
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await capture(page, '17-ficha-de-partido-movil')
+    await alex.getByLabel('Minutos').fill('0')
+    await expect(alex.getByLabel('Goles')).toBeDisabled()
+    await expect(alex.getByLabel('Nota', { exact: true })).toHaveValue('')
+    await page.getByRole('button', { name: 'Guardar partido' }).click()
+    await expect(page.getByRole('alert')).toContainText('Los goles de los jugadores deben sumar')
+    await page.getByLabel('Goles del equipo').fill('0')
+    await page.getByRole('button', { name: 'Guardar partido' }).click()
+    await expect(page.getByText('Partido guardado.')).toBeVisible()
+    await page.getByRole('button', { name: /abrir partido contra CD Alameda/i }).click()
+    await expect(alex.getByLabel('Nota', { exact: true })).toBeDisabled()
+    await expect(alex.getByLabel('Amarillas')).toHaveValue('1')
+    await expect(page.getByLabel('Goles del equipo')).toHaveValue('0')
+
+    await page.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(page.getByText('Jornada 6 · Sin resultado')).toBeVisible()
+    await page.getByRole('button', { name: /abrir partido contra CD Robles/i }).click()
+    await expect(page.getByLabel('Goles del equipo')).toHaveValue('')
+    await expect(page.getByLabel('Goles del rival')).toHaveValue('')
+    await page.getByLabel('Goles del equipo').fill('0')
+    await page.getByLabel('Goles del rival').fill('0')
+    await page.getByRole('button', { name: 'Guardar partido' }).click()
+    await expect(page.getByText('Jornada 6 · AD Naya 0–0')).toBeVisible()
+
+    await page.goto(`/#/equipos/${infantil}/partidos`)
+    await expect(page.getByText('Partidos no disponibles para este equipo.')).toBeVisible()
+    await expect(page.getByText('Infantil Norte')).toHaveCount(0)
+  } finally {
+    await page.close()
+    await database.close()
+  }
+})

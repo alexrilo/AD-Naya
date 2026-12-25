@@ -1,35 +1,109 @@
-# React + TypeScript + Vite
+# Naya
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web de gestión deportiva del AD Naya. La guía de uso cubre el acceso, los equipos y entrenadores, las plantillas, los entrenamientos y la asistencia, los partidos y el historial de los jugadores. [Guía de uso con capturas](docs/guia-de-uso.md)
 
-Currently, two official plugins are available:
+## Desarrollo local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requiere Node.js 22.12 o posterior.
 
-## React Compiler
+1. Ejecuta `npm ci`.
+2. Usa `.env.example` como plantilla para `.env.local` y añade la URL y la clave **publicable** de tu proyecto Supabase.
+3. En Supabase, aplica las migraciones que le falten al proyecto y prepara las cuentas como se indica abajo.
+4. Ejecuta `npm run dev` y abre la URL que muestra Vite.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Activar equipos en Supabase
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+1. Aplica la [migración de equipos y permisos](supabase/migrations/20261207102421_club_teams_and_permissions.sql) al proyecto Supabase. Si usas su **SQL Editor**, copia el contenido completo del archivo y ejecútalo una vez. Mantén un único método para registrar las migraciones del proyecto.
+2. En **Authentication → Users**, comprueba que existe una cuenta con correo confirmado para cada persona. Si necesitas crear una cuenta de prueba, elige **Add user → Create new user**, indica el correo y la contraseña, y deja marcado **Auto Confirm User**.
+3. Copia el **UID** de cada cuenta. Como administrador de Supabase, registra su nombre y su rol desde **SQL Editor**. Sustituye los UID de ejemplo por los que hayas copiado.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sql
+insert into public.club_profiles (id, name, role)
+values
+  ('00000000-0000-0000-0000-000000000001', 'Nombre de dirección', 'director'),
+  ('00000000-0000-0000-0000-000000000002', 'Nombre del entrenador', 'coach');
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Usa estos pasos para preparar la primera cuenta de dirección deportiva o asociar cuentas de Auth que ya existan. Una vez activada la función siguiente, dirección puede registrar nuevas cuentas de entrenador y asignarlas a equipos desde la aplicación.
+
+## Activar el alta de entrenadores en Supabase
+
+1. Con **Equipos y permisos** instalado, ejecuta una vez la [migración de alta de entrenadores](supabase/migrations/20261208104312_register_coach_profiles.sql) en **SQL Editor**.
+2. Abre la terminal en la copia de Naya donde esté el archivo `supabase/functions/register-coach/index.ts`. Puedes comprobarlo con `Test-Path supabase/functions/register-coach/index.ts`. Desde esa carpeta, autentica la CLI con `npx --yes supabase@3.5.0 login` y obtén la referencia del proyecto en el panel o con `npx --yes supabase@3.5.0 projects list`.
+3. Sustituye `REF_DEL_PROYECTO` por esa referencia y ejecuta:
+
+   ```powershell
+   npx --yes supabase@3.5.0 functions deploy register-coach --remote=REF_DEL_PROYECTO --use-api
+   ```
+
+La función mantiene la verificación de JWT de Supabase y comprueba el rol actual de dirección. Usa las credenciales de servidor que Supabase inyecta en la función. [Documentación de despliegue de Supabase](https://supabase.com/docs/guides/functions/deploy)
+
+## Activar plantillas en Supabase
+
+Después de activar **Equipos**, aplica estas migraciones en orden. Si usas **SQL Editor**, copia cada archivo completo en una consulta nueva y pulsa **Run** una vez por archivo.
+
+1. [Plantillas](supabase/migrations/20261207222739_team_rosters.sql), si todavía no has creado la tabla de jugadores.
+2. [Dorsales](supabase/migrations/20261207224116_player_jersey_number.sql), para añadir el campo al alta y la edición de jugadores.
+3. [Correo de jugadores](supabase/migrations/20261225120000_player_email.sql), para registrar una dirección de contacto opcional con los mismos permisos que la plantilla. Los jugadores existentes conservan sus datos y quedan sin correo hasta que se editen.
+4. [Reconocimientos médicos](supabase/migrations/20261225123000_player_medical_checks.sql), después de aplicar el correo. Crea una tabla separada con seguridad por fila y las funciones de guardado y consulta de avisos exclusivas de dirección deportiva.
+5. [Estado de las notificaciones](supabase/migrations/20261225143000_medical_alert_status.sql). Guarda la lectura y la eliminación por cuenta de dirección. Una fecha de caducidad nueva restablece los avisos de ese jugador.
+
+En Naya, abre **Plantilla** junto a un equipo. Si tienes esa pantalla abierta cuando apliques la migración, pulsa **Volver a comprobar**.
+
+## Activar el envío de citas por correo
+
+1. En [Google Cloud](https://console.cloud.google.com/), selecciona el proyecto y activa [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
+2. En [Google Auth Platform](https://console.cloud.google.com/auth/overview), configura el nombre y el correo de soporte del club. Para un Gmail personal, selecciona audiencia **Externa**. En pruebas, añade el buzón que va a autorizar el envío como usuario de prueba. En **Data Access** solicita `openid`, `email` y `https://www.googleapis.com/auth/gmail.send`. Consulta la [guía de consentimiento de Google](https://developers.google.com/workspace/guides/configure-oauth-consent).
+3. En **Clients**, crea un [cliente OAuth de aplicación web](https://developers.google.com/workspace/guides/create-credentials). Sustituye la referencia en la URI de redirección autorizada `https://REF_DEL_PROYECTO.supabase.co/functions/v1/gmail-callback`. Respeta las mayúsculas y omite la barra final.
+4. Guarda el ID del cliente en `GMAIL_CLIENT_ID` y su secreto en `GMAIL_CLIENT_SECRET` en **Supabase → Edge Functions → Secrets**. Nunca los incluyas en variables públicas de Vite. El retorno admite `http://localhost:5173`, `http://127.0.0.1:5173` y el origen HTTPS sin ruta que configures como `GMAIL_APP_URL` para la web publicada.
+5. En una instalación nueva, aplica la [migración de Gmail](supabase/migrations/20261225133500_club_gmail.sql) tras las de plantillas y después la [corrección del guardado de Gmail](supabase/migrations/20261225141500_gmail_pending_filter.sql). Requiere Supabase Vault. Desde la raíz del proyecto despliega las tres funciones con la sesión de la CLI iniciada.
+
+   ```powershell
+   npx --yes supabase@3.5.0 functions deploy gmail-callback --remote=REF_DEL_PROYECTO --use-api
+   npx --yes supabase@3.5.0 functions deploy gmail-settings --remote=REF_DEL_PROYECTO --use-api
+   npx --yes supabase@3.5.0 functions deploy send-medical-notice --remote=REF_DEL_PROYECTO --use-api
+   ```
+
+6. [Conecta la cuenta desde dirección](docs/guia-de-uso.md#conectar-el-gmail-del-club) y prueba con un PDF ficticio y un destinatario de prueba. En modo **Testing**, [Google limita la autorización a siete días](https://developers.google.com/identity/protocols/oauth2#expiration). Antes del uso habitual revisa el estado de publicación y los requisitos de verificación de Google para el permiso de envío.
+
+La devolución de Google solo redirige sesiones de autorización pendientes a orígenes permitidos. El canje del código exige la sesión original de dirección, un estado de un solo uso y PKCE. El servidor guarda la autorización en Vault. Los documentos se transmiten a Gmail al confirmar y quedan en el correo enviado. Supabase registra el jugador, identificador de solicitud, fecha y estado, sin guardar el adjunto. Si Gmail no confirma, revisa Enviados antes de repetir. La desconexión elimina la autorización guardada y solicita su revocación en Google.
+
+## Activar entrenamientos en Supabase
+
+En un proyecto que ya tiene **Equipos**, abre una consulta nueva en **SQL Editor**, copia el contenido de la [migración de planes de entrenamiento](supabase/migrations/20261207225632_training_plans.sql) y pulsa **Run** una vez. En Naya, abre **Entrenamientos** junto a un equipo. Si la pantalla ya está abierta, pulsa **Volver a comprobar**.
+
+## Activar la pizarra táctica en Supabase
+
+Con **Plantillas**, **Dorsales** y **Entrenamientos** ya instalados, ejecuta una vez la [migración de pizarra táctica](supabase/migrations/20261207232001_tactical_boards.sql) en **SQL Editor**. En Naya, abre un plan de entrenamiento, despliega **Ver ejercicios** y pulsa **Abrir pizarra** junto a un ejercicio. Si la pizarra ya está abierta, pulsa **Volver a comprobar**.
+
+## Dibujar la pizarra al preparar un ejercicio
+
+Para crear un plan con el dibujo incluido, ejecuta una vez la [migración de pizarra durante la creación](supabase/migrations/20261207234633_training_boards_during_creation.sql) en **SQL Editor**, después de activar la pizarra táctica. Al editar o crear un plan, pulsa **Configurar pizarra** dentro de cada ejercicio. El dibujo se guarda con el plan y puede seguir editándose desde **Abrir pizarra**. La [guía de uso](docs/guia-de-uso.md#dibujar-un-ejercicio-mientras-preparas-el-plan) muestra el recorrido.
+
+## Activar la asistencia en Supabase
+
+Con **Plantillas**, **Dorsales** y **Entrenamientos** instalados, ejecuta una vez la [migración de asistencia](supabase/migrations/20261208092739_training_attendance.sql) en **SQL Editor**. En Naya, abre **Entrenamientos** y pulsa **Asistencia** junto a un plan guardado.
+
+## Activar partidos en Supabase
+
+Después de instalar la migración de **Asistencia**, ejecuta una vez la [migración de partidos](supabase/migrations/20261208093752_team_matches.sql) en **SQL Editor**. En Naya, abre **Partidos** en la fila de un equipo.
+
+Ejecuta a continuación la [migración de marcadores](supabase/migrations/20261208101928_match_scores.sql). Los partidos guardados antes de este cambio conservan sus estadísticas y aparecen como **Sin resultado** hasta que rellenes el marcador desde **Abrir ficha**.
+
+## Consultar el historial del jugador
+
+En **Plantilla**, pulsa **Historial** junto al jugador. La pantalla consulta las asistencias y las estadísticas de partidos ya registradas con los permisos del equipo. Las migraciones anteriores de asistencia y marcadores proporcionan los datos necesarios.
+
+## Activar la ficha del equipo en Supabase
+
+Con **Equipos y permisos** y **Plantillas** activados, ejecuta una vez la [migración de la ficha del equipo](supabase/migrations/20261208113152_team_coach_directory.sql) en **SQL Editor**. A continuación, abre Naya y pulsa el nombre del equipo.
+
+## Verificación
+
+`npm test` ejecuta las pruebas de React y las de autorización en PostgreSQL embebido. `npm run lint` ejecuta Oxlint y `npm run build` comprueba los tipos y genera la compilación de producción.
+
+Para las pruebas de navegador, instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e`. Playwright usa cuentas simuladas y una base efímera que ejecuta la misma migración y políticas de acceso que Supabase.
+
+## Arquitectura
+
+`src/auth`, `src/teams`, `src/rosters`, `src/training` y `src/tactics` mantienen cada contrato y caso de uso en `application`, la conexión con Supabase en `infrastructure` y la interfaz React en `presentation`. `src/main.tsx` conecta las capas. PostgreSQL reutiliza los permisos del equipo para jugadores, entrenamientos y pizarras. El guardado del plan, sus ejercicios y los dibujos preparados antes de guardarlo se realiza en una sola transacción. Cada pizarra se guarda junto a su ejercicio.
