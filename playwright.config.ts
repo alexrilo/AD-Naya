@@ -4,7 +4,12 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.pw.ts',
   timeout: 45_000,
+  forbidOnly: !!process.env.CI,
+  workers: process.env.CI ? 2 : undefined,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
     baseURL: 'http://127.0.0.1:5181',
     viewport: { width: 1440, height: 900 },
     launchOptions: { executablePath: process.env.NAYA_CHROMIUM_PATH },

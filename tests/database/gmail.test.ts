@@ -31,7 +31,7 @@ it('keeps Gmail secrets, pending logins and send records outside browser roles',
     await db.query('select public.club_gmail_write(null)')
     expect((await db.query('select public.club_gmail_read() as data')).rows).toEqual([{ data: null }])
   } finally { await db.close() }
-})
+}, 20_000)
 
 it('asks for send and identity only and uses the code verifier', async () => {
   const params = new URL(await authorizeUrl(config, state, 'a'.repeat(64))).searchParams

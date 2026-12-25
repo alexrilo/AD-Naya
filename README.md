@@ -104,6 +104,16 @@ Con **Equipos y permisos** y **Plantillas** activados, ejecuta una vez la [migra
 
 Para las pruebas de navegador, instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e`. Playwright usa cuentas simuladas y una base efímera que ejecuta la misma migración y políticas de acceso que Supabase.
 
+## Publicación en Cloudflare Pages
+
+Cada pull request hacia `main` y cada cambio que llega a esa rama ejecutan [CI de AD Naya](https://github.com/alexrilo/AD-Naya/actions/workflows/ci.yml). GitHub Actions instala las dependencias con `npm ci`, ejecuta Oxlint, Vitest y Playwright con Chromium y comprueba la compilación. Las pruebas usan datos ficticios. Si Playwright falla, descarga el informe de **Artifacts** en la ejecución de GitHub. Incluye las capturas y trazas de los fallos durante siete días.
+
+El proyecto `ad-naya` debe conservar la integración Git de Pages con la rama de producción `main`, el comando `npm run build`, la salida `dist` y las dos variables de `.env.example` configuradas en producción. Pages arranca a la vez que GitHub Actions. Antes de compilar, [el control de publicación](scripts/pages.mjs) espera el resultado de la ejecución de tipo `push` para ese mismo commit y comprueba que sigue siendo el último de `main`. Las vistas previas de otras ramas quedan fuera de este control.
+
+Si la ejecución falla, se cancela o no se puede verificar a tiempo, Pages mantiene la web anterior. Revisa **GitHub → Actions** y **Cloudflare → Workers & Pages → ad-naya → Deployments**. Si fue un fallo temporal, vuelve a ejecutar las pruebas en GitHub y, cuando estén en verde, reintenta el despliegue del mismo commit en Pages si sigue en la punta de `main`.
+
+El control consulta la API pública de GitHub sin credenciales. Si el repositorio pasa a ser privado o se agota la cuota de consultas, la publicación se bloqueará. Las migraciones y las funciones de Supabase se despliegan por separado.
+
 ## Arquitectura
 
 `src/auth`, `src/teams`, `src/rosters`, `src/training` y `src/tactics` mantienen cada contrato y caso de uso en `application`, la conexión con Supabase en `infrastructure` y la interfaz React en `presentation`. `src/main.tsx` conecta las capas. PostgreSQL reutiliza los permisos del equipo para jugadores, entrenamientos y pizarras. El guardado del plan, sus ejercicios y los dibujos preparados antes de guardarlo se realiza en una sola transacción. Cada pizarra se guarda junto a su ejercicio.
