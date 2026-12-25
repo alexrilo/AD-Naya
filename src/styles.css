@@ -37,7 +37,7 @@ button, input {
   font: inherit;
 }
 
-:is(button, input):focus-visible {
+:is(button, input, a):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
@@ -243,8 +243,30 @@ button, input {
 }
 
 .auth-footer {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.auth-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--muted);
-  font-size: 0.8rem;
+}
+
+.auth-footer a, .privacy-link {
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}
+
+.privacy-link {
+  color: var(--ink);
+}
+
+.auth-footer a:hover, .privacy-link:hover {
+  color: var(--action-hover);
 }
 
 .pitch-panel {

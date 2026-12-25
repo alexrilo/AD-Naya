@@ -55,7 +55,10 @@ export function AuthScreen({ gateway, renderSignedIn }: {
         <main className="auth-main">
           <section className="auth-panel">{content}</section>
         </main>
-        <footer className="auth-footer">Gestión deportiva del club</footer>
+        <footer className="auth-footer">
+          <a href="/informacion">Sobre AD Naya</a>
+          <a href="/privacidad">Política de privacidad</a>
+        </footer>
       </div>
       <div className="pitch-panel" aria-hidden="true" />
     </div>

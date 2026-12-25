@@ -114,6 +114,12 @@ Si la ejecución falla, se cancela o no se puede verificar a tiempo, Pages manti
 
 El control consulta la API pública de GitHub sin credenciales. Si el repositorio pasa a ser privado o se agota la cuota de consultas, la publicación se bloqueará. Las migraciones y las funciones de Supabase se despliegan por separado.
 
+## Páginas públicas y Google Auth Platform
+
+Vite genera dos documentos HTML independientes de la sesión de Supabase. En **Google Auth Platform → Branding**, usa [Información de la aplicación](https://ad-naya.pages.dev/informacion) como página de inicio y [Política de privacidad](https://ad-naya.pages.dev/privacidad) como enlace de privacidad. El dominio de producción de Pages es `ad-naya.pages.dev`. La URL de retorno de OAuth sigue apuntando a la función `gmail-callback` de Supabase.
+
+Antes de solicitar la verificación de Google, revisa los [requisitos de marca y dominios](https://support.google.com/cloud/answer/15549049?hl=es). El club debe confirmar los datos de contacto del responsable, la base jurídica y los plazos aplicables a sus tratamientos antes de usar datos personales reales.
+
 ## Arquitectura
 
 `src/auth`, `src/teams`, `src/rosters`, `src/training` y `src/tactics` mantienen cada contrato y caso de uso en `application`, la conexión con Supabase en `infrastructure` y la interfaz React en `presentation`. `src/main.tsx` conecta las capas. PostgreSQL reutiliza los permisos del equipo para jugadores, entrenamientos y pizarras. El guardado del plan, sus ejercicios y los dibujos preparados antes de guardarlo se realiza en una sola transacción. Cada pizarra se guarda junto a su ejercicio.

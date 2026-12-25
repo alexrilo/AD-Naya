@@ -21,6 +21,14 @@ Al entrar, verás **Equipos** si perteneces a la dirección deportiva o **Mis eq
 
 Si aparece **Acceso pendiente**, pide al club que asocie un perfil a tu cuenta y pulsa **Volver a comprobar**. Si ya puedes entrar en **Mis equipos** pero la lista está vacía, dirección debe asignarte a un equipo. Si aparece **Configuración de equipos pendiente**, consulta las instrucciones de instalación. [Activar equipos en Supabase](../README.md#activar-equipos-en-supabase)
 
+### Información y privacidad
+
+En la parte inferior del acceso, pulsa [Sobre AD Naya](https://ad-naya.pages.dev/informacion) para consultar quién usa la aplicación y cómo se envían las citas. El enlace [Política de privacidad](https://ad-naya.pages.dev/privacidad) abre el índice de datos, permisos y derechos. Puedes compartir ambas páginas con las familias sin que necesiten una cuenta.
+
+![Información pública de AD Naya y acceso a la política](capturas/33-informacion.png)
+
+![Índice de la política de privacidad](capturas/34-privacidad.png)
+
 ## Gestionar equipos como dirección deportiva
 
 La pantalla **Equipos** muestra todos los equipos del club y los entrenadores asignados a cada uno.
@@ -135,7 +143,7 @@ La fecha es opcional. Los jugadores sin fecha aparecen como **Sin fecha** en la 
 Solo dirección deportiva puede gestionar el buzón compartido. Antes de empezar, el administrador debe [activar Gmail](../README.md#activar-el-envío-de-citas-por-correo).
 
 1. En la cabecera, pulsa **Correo**. En pantallas pequeñas aparece como un sobre junto a la campana.
-2. Pulsa **Conectar con Google**. Selecciona la cuenta del club y permite que AD Naya identifique esa cuenta y envíe correos. La aplicación no necesita leer tu bandeja de entrada.
+2. Puedes consultar [Gmail y permisos](https://ad-naya.pages.dev/privacidad#gmail) desde **Política de privacidad**. Se abre en otra pestaña. Vuelve a **Correo del club** y pulsa **Conectar con Google**. Selecciona la cuenta del club y permite que AD Naya identifique esa cuenta y envíe correos. La aplicación no necesita leer tu bandeja de entrada.
 3. Al volver, comprueba que aparece **Gmail conectado** y que la dirección es la correcta.
 
 ![Conexión de Gmail desde la cabecera](capturas/31-conectar-gmail.png)

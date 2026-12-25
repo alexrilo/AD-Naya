@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf9f7" />
+    <title>Política de privacidad · AD Naya</title>
+    <meta name="description" content="Datos que trata la aplicación de AD Naya, permisos de Gmail, conservación de los avisos y cómo solicitar la rectificación o supresión de datos." />
+    <link rel="stylesheet" href="/src/public-pages.css" />
+  </head>
+  <body class="club-page">
+    <header class="club-header">
+      <a class="brand" href="/informacion"><span class="brand-mark" aria-hidden="true"></span>AD Naya</a>
+      <a class="primary-button" href="/">Iniciar sesión</a>
+    </header>
+    <main>
+      <div class="policy-heading" id="inicio">
+        <h1>Política de privacidad</h1>
+        <p>Aplicación de gestión deportiva del AD Naya</p>
+        <time datetime="2026-12-25">Actualizada el 25 de diciembre de 2026</time>
+      </div>
+      <div class="policy-layout">
+        <nav aria-label="Apartados de la política">
+          <a href="#datos">Datos del club</a>
+          <a href="#gmail">Gmail y permisos</a>
+          <a href="#conservacion">Conservación y acceso</a>
+          <a href="#contacto">Contacto y derechos</a>
+        </nav>
+        <div class="policy-text">
+          <section id="datos">
+            <h2>Datos del club</h2>
+            <p>AD Naya es responsable del tratamiento de los datos de esta aplicación. La dirección deportiva gestiona las cuentas del personal, las plantillas y los avisos de citas. Cada entrenador accede a los equipos que tiene asignados.</p>
+            <p>El club registra el nombre, el correo y el perfil de acceso del personal. Para organizar los equipos y seguir la evolución deportiva, utiliza los nombres y apellidos de los jugadores, sus dorsales, datos de contacto, asistencia, estadísticas, notas y observaciones.</p>
+            <p>Al importar un acta, el navegador reconoce el texto de las imágenes en el dispositivo. La aplicación guarda los datos que el personal confirma al dar de alta a un jugador o guardar el partido.</p>
+            <p>Solo dirección gestiona las fechas de caducidad de los reconocimientos médicos y los avisos de cita. La ficha adjunta debe contener los datos de la cita, sin diagnósticos ni informes clínicos.</p>
+          </section>
+          <section id="gmail">
+            <h2>Gmail y permisos</h2>
+            <p>La conexión es opcional. Al autorizarla, dirección permite a AD Naya identificar la cuenta de Google, comprobar su dirección de correo y enviar mensajes desde el buzón del club. Los permisos solicitados son <code>openid</code>, <code>email</code> y <code>gmail.send</code>.</p>
+            <p>Cada vez que dirección confirma un envío, la aplicación transmite a Gmail el destinatario, el asunto, el mensaje y la ficha de la cita. Gmail entrega el aviso a la dirección registrada en la ficha del jugador. La aplicación no tiene permiso para leer ni borrar mensajes del buzón.</p>
+            <p>AD Naya utiliza la información recibida de Google exclusivamente para esta conexión y el envío de avisos, conforme a la <a href="https://developers.google.com/terms/api-services-user-data-policy">política de datos de usuario de las API de Google</a> y sus requisitos de uso limitado. No vende estos datos ni los utiliza para publicidad o entrenamiento de modelos de inteligencia artificial.</p>
+            <h3>Cómo retirar el permiso</h3>
+            <p>En <strong>Correo del club</strong>, dirección puede pulsar <strong>Desconectar</strong> y después <strong>Confirmar desconexión</strong>. La aplicación elimina la conexión guardada y solicita a Google que revoque el permiso. También puedes retirarlo desde las <a href="https://myaccount.google.com/connections">conexiones de tu cuenta de Google</a>.</p>
+          </section>
+          <section id="conservacion">
+            <h2>Conservación y acceso</h2>
+            <p>Cloudflare Pages sirve la web y recibe los datos técnicos de la conexión, como la dirección IP. Supabase gestiona el acceso del personal, la base de datos y el envío de solicitudes a Google. El navegador conserva la sesión del usuario. Si compartes una tablet, cierra la sesión al terminar.</p>
+            <p>La dirección de Gmail y la autorización para renovar el acceso se guardan cifradas en Supabase Vault hasta que dirección sustituye o desconecta la cuenta. La aplicación no guarda la contraseña de Google.</p>
+            <p>El registro de cada aviso contiene el identificador de la solicitud, el jugador, la fecha y el estado. Se elimina al borrar la ficha del jugador de la base de datos. El archivo adjunto no se guarda en ese registro. Desconectar Gmail no borra el historial ni las copias del correo y del adjunto que conservan el remitente y el destinatario.</p>
+            <p>La aplicación no borra automáticamente los datos deportivos al terminar la temporada. Para consultar los plazos que el club aplica a tu ficha o solicitar su eliminación, contacta con dirección.</p>
+          </section>
+          <section id="contacto">
+            <h2>Contacto y derechos</h2>
+            <p>Para consultar o corregir tus datos, escribe a la dirección deportiva del AD Naya. Si has recibido un aviso de cita, puedes responder al propio correo. Indica el equipo y el motivo de la consulta. Evita adjuntar informes médicos.</p>
+            <p>Puedes solicitar acceso, rectificación o supresión de tus datos. También puedes pedir la limitación del tratamiento, oponerte a él o solicitar la portabilidad cuando corresponda. Si actúas en representación de un menor, indícalo en la solicitud.</p>
+            <p>Puedes presentar una reclamación ante la <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="club-footer">
+      <a href="/informacion">Sobre AD Naya</a>
+      <a href="#inicio">Volver arriba</a>
+    </footer>
+  </body>
+</html>

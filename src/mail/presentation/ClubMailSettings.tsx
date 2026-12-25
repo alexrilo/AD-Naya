@@ -60,7 +60,11 @@ export function ClubMailSettings({ gateway }: { gateway: ClubMail }) {
             {account.revocationPending && <p role="alert">Cuenta desconectada. Retira también el acceso de AD Naya desde tu cuenta de Google.</p>}
             <p className="club-mail-help">{account.email
               ? 'AD Naya solo puede identificar la cuenta y enviar correos.'
-              : 'Google pedirá permiso para identificar la cuenta y enviar correos. AD Naya no podrá leer tus mensajes.'}</p>
+              : 'Google pedirá permiso para identificar la cuenta y enviar correos. AD Naya no podrá leer tus mensajes.'}{' '}
+              <a className="privacy-link" href="/privacidad#gmail" target="_blank" rel="noopener noreferrer">
+                Política de privacidad
+              </a>
+            </p>
           </>}
         <footer>
           {account.error && account.error !== 'origin' && (

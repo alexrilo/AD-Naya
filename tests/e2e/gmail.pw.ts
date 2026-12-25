@@ -69,6 +69,7 @@ test('director connects Gmail, returns to settings and confirms disconnect', asy
     const modal = page.getByRole('dialog', { name: 'Correo del club' })
     const connect = modal.getByRole('button', { name: 'Conectar con Google' })
     await expect(connect).toBeVisible()
+    await expect(modal.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', '/privacidad#gmail')
     await capture(page, '31-conectar-gmail')
     await connect.click()
     await expect(modal.getByText('club@example.test')).toBeVisible()
