@@ -37,10 +37,11 @@ export default function MatchesScreen({ teamId, user, signOut, gateway, rosterGa
   }
 
   async function openMatch(matchId: string) {
+    if (!ready) return
     const request = ++editingRequest.current
     setNotice('')
     setEditor('loading')
-    const response = await gateway.loadMatch(teamId, matchId)
+    const response = await gateway.loadMatch(teamId, matchId, ready.players)
     if (request === editingRequest.current) setEditor(response)
   }
 
@@ -58,7 +59,7 @@ export default function MatchesScreen({ teamId, user, signOut, gateway, rosterGa
         <h1 ref={heading} tabIndex={-1}>{ready ? `Partidos de ${ready.teamName}` : 'Partidos'}</h1>
         {ready && !editor && <button type="button" className="primary-button" onClick={() => {
           setNotice('')
-          setEditor({ status: 'ready', match: {
+          setEditor({ status: 'ready', roster: ready.players, match: {
             id: crypto.randomUUID(), revision: 0, round: 0, opponent: '', teamGoals: null, opponentGoals: null, players: [],
           } })
         }}>Nuevo partido</button>}
@@ -81,7 +82,7 @@ export default function MatchesScreen({ teamId, user, signOut, gateway, rosterGa
         <button type="button" className="secondary-button" onClick={closeEditor}>Volver a la lista</button>
       </section>}
       {ready && editor && editor !== 'loading' && editor.status === 'ready' && (
-        <MatchEditor teamId={teamId} draft={editor.match} initialRoster={ready.players} gateway={gateway}
+        <MatchEditor teamId={teamId} draft={editor.match} initialRoster={editor.roster} gateway={gateway}
           rosterGateway={rosterGateway}
           onCancel={closeEditor} onSaved={() => { setNotice('Partido guardado.'); closeEditor() }} />
       )}

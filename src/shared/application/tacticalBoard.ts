@@ -25,9 +25,24 @@ export type TacticalBoard = {
   details?: ExerciseDetails
 }
 
-export type RosterPlayer = { id: string; name: string; jerseyNumber: string | null }
+export type RosterPlayer = { id: string; name: string; jerseyNumber: string | null; departed?: boolean }
 
 export const emptyTacticalBoard: TacticalBoard = { players: [], arrows: [] }
+
+export function reconcileBoardRoster(board: TacticalBoard, activeIds: ReadonlySet<string>): TacticalBoard {
+  const missing = board.players.filter(({ playerId }) => !activeIds.has(playerId))
+  if (!missing.length) return board
+
+  // Keep the drill layout and let the coach assign a replacement to the free token.
+  const tokens = missing.map(({ playerId, ...marker }): Equipment => ({
+    id: playerId, kind: 'token', color: 'red', ...marker,
+  }))
+  return {
+    ...board,
+    players: board.players.filter(({ playerId }) => activeIds.has(playerId)),
+    equipment: [...board.equipment ?? [], ...tokens],
+  }
+}
 
 const initialPositions = [50, 30, 70, 14, 86].flatMap((y) =>
   [34, 50, 66, 18, 82, 6, 94].map((x) => ({ x, y })),

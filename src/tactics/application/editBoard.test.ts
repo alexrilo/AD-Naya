@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { reconcileBoardRoster } from '../../shared/application/tacticalBoard'
 import {
   addBoardArrow, addBoardPlayer, addEquipment, assignMarker, moveBoardPlayer, moveMarker,
   removeMarker, styleMarker, type TacticalBoard,
@@ -7,6 +8,16 @@ import {
 const empty: TacticalBoard = { players: [], arrows: [] }
 
 describe('editar la pizarra', () => {
+  it('keeps the drill editable when a former player needs a replacement', () => {
+    const board = addEquipment(addBoardPlayer(empty, 'former'), 'cone', 'cone')
+    const result = reconcileBoardRoster(board, new Set(['replacement']))
+    expect(result.players).toEqual([])
+    expect(result.equipment).toHaveLength(2)
+    const { x, y } = board.players[0]
+    expect(result.equipment?.[1]).toMatchObject({ id: 'former', kind: 'token', x, y })
+    expect(assignMarker(result, 'former', 'replacement').players[0]).toMatchObject({ playerId: 'replacement', x, y })
+  })
+
   it('links a neutral token to a unique roster player, retaining position and colours', () => {
     const board = addEquipment(empty, 'marker', 'token', { x: 12, y: 80 })
     const linked = assignMarker(board, 'marker', 'player-a')

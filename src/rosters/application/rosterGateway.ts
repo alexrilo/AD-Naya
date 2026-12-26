@@ -20,9 +20,11 @@ export type TeamRoster =
   | { status: 'not-found' | 'setup-required' | 'unavailable' }
 
 export type PlayerGatewayError = 'forbidden' | 'unavailable'
+export type RemovePlayerResult = 'removed' | 'setup-required' | PlayerGatewayError
 
 export interface RosterGateway {
   medicalNotice: MedicalNoticeGateway
   load(teamId: string, userId: string): Promise<TeamRoster>
   save(player: PlayerInput): Promise<Player | PlayerGatewayError>
+  remove(teamId: string, playerId: string): Promise<RemovePlayerResult>
 }

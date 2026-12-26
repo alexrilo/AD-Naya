@@ -47,6 +47,7 @@ Después de activar **Equipos**, aplica estas migraciones en orden. Si usas **SQ
 3. [Correo de jugadores](supabase/migrations/20261225120000_player_email.sql), para registrar una dirección de contacto opcional con los mismos permisos que la plantilla. Los jugadores existentes conservan sus datos y quedan sin correo hasta que se editen.
 4. [Reconocimientos médicos](supabase/migrations/20261225123000_player_medical_checks.sql), después de aplicar el correo. Crea una tabla separada con seguridad por fila y las funciones de guardado y consulta de avisos exclusivas de dirección deportiva.
 5. [Estado de las notificaciones](supabase/migrations/20261225143000_medical_alert_status.sql). Guarda la lectura y la eliminación por cuenta de dirección. Una fecha de caducidad nueva restablece los avisos de ese jugador.
+6. [Bajas de la plantilla](supabase/migrations/20261226090000_roster_departures.sql). Requiere las migraciones de [asistencia](supabase/migrations/20261208092739_training_attendance.sql) y [correo del club](supabase/migrations/20261225133500_club_gmail.sql). Se aplica una sola vez. Después, dirección y entrenadores pueden [dar de baja a un jugador](docs/guia-de-uso.md#eliminar-a-un-jugador-de-la-plantilla) desde **Editar** sin ejecutar más SQL.
 
 En Naya, abre **Plantilla** junto a un equipo. Si tienes esa pantalla abierta cuando apliques la migración, pulsa **Volver a comprobar**.
 

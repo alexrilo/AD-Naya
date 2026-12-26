@@ -10,3 +10,24 @@
 
 .roster-medical-field input { min-width: 0; }
 .roster-medical-field small { color: var(--muted); }
+
+.roster-removal {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--workspace-divider);
+}
+
+.roster-removal button {
+  min-height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--action-active);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.roster-removal button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.roster-removal button:disabled { color: var(--muted); cursor: wait; }
+.roster-confirm { overflow-wrap: anywhere; }
+.roster-confirm p { margin: 0; }

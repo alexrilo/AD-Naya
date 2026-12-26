@@ -138,7 +138,7 @@ export function MatchEditor({ teamId, draft, initialRoster, gateway, rosterGatew
       )}
       {importOpen && (
         <Suspense fallback={<p role="status">Abriendo la importación…</p>}>
-          <ReportImport teamId={teamId} roster={roster} rosterGateway={rosterGateway}
+          <ReportImport teamId={teamId} roster={roster.filter((player) => !player.departed)} rosterGateway={rosterGateway}
             disabled={locked} onClose={() => setImportOpen(false)}
             onPlayerAdded={({ id, firstName, lastName, jerseyNumber }) => {
               setRoster((current) => [...current, { id, name: `${firstName} ${lastName}`, jerseyNumber }])
@@ -171,7 +171,8 @@ export function MatchEditor({ teamId, draft, initialRoster, gateway, rosterGatew
         const stats = players[index]
         return (
           <fieldset className="match-player" key={player.id} disabled={locked}>
-            <legend>{player.name}{player.jerseyNumber !== null && <small> · Dorsal {player.jerseyNumber}</small>}</legend>
+            <legend>{player.name}{player.jerseyNumber !== null && <small> · Dorsal {player.jerseyNumber}</small>}
+              {player.departed && <small> · Fuera de la plantilla</small>}</legend>
             <div className="match-stats">
               {counters.map(({ field, label, max }) => {
                 const id = `${player.id}-${field}`

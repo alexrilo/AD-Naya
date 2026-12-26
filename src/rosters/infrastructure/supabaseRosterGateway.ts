@@ -56,6 +56,18 @@ export function createSupabaseRosterGateway(client: SupabaseClient): RosterGatew
       }
     },
 
+    async remove(teamId, playerId) {
+      try {
+        const { data, error } = await client.from('roster_departures')
+          .insert({ team_id: teamId, player_id: playerId }).select('player_id').single()
+        if (error?.code === 'PGRST205' || error?.code === '42P01') return 'setup-required'
+        if (error?.code === '42501' || error?.code === '23505') return 'forbidden'
+        return !error && data?.player_id === playerId ? 'removed' : 'unavailable'
+      } catch {
+        return 'unavailable'
+      }
+    },
+
     async save(player) {
       const fields = {
         first_name: player.firstName,

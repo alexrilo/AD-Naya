@@ -3,6 +3,65 @@ import { cadete, createClubFixture, director, infantil, queryAs } from '../datab
 import { capture, signIn } from './browserFlow'
 import { coachEmail, connectSupabaseFixture, directorEmail } from './supabaseFixture'
 
+test('remove a player from Edit without losing previous goals or attendance', async ({ page }) => {
+  const db = await createClubFixture()
+  try {
+    const [alex] = await queryAs<{ id: string }>(db, director, `
+      insert into public.players(team_id, first_name, last_name, jersey_number)
+      values ($1, 'Álex', 'Martín', '8'), ($1, 'Sara', 'Vega', '7') returning id
+    `, [cadete])
+    await queryAs(db, director, "select public.save_team_match($1, $2, 0, 7, 'CD Alameda', 1, 0, $3)", [
+      cadete, '41100000-0000-4000-8000-000000000001',
+      JSON.stringify([{ player_id: alex.id, minutes: 70, goals: 1, yellow_cards: 0, red_cards: 0, rating: 8 }]),
+    ])
+    const [{ id }] = await queryAs<{ id: string }>(db, director,
+      "select public.save_training_plan($1, null, null, '2026-12-10', '[]') as id", [cadete])
+    await queryAs(db, director, 'select public.save_training_attendance($1, $2, 0, $3)', [
+      cadete, id, JSON.stringify([{ player_id: alex.id, status: 'present', rating: 8 }]),
+    ])
+    await connectSupabaseFixture(page.context(), db)
+    await page.goto('/')
+    await signIn(page, coachEmail)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await page.getByRole('link', { name: 'Plantilla de Cadete A' }).click()
+    await button('Editar Álex Martín').click()
+    await capture(page, '35-editar-jugador', true)
+    await button('Eliminar de la plantilla').click()
+    await expect(button('Cancelar')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(button('Eliminar de la plantilla')).toBeFocused()
+    await button('Eliminar de la plantilla').click()
+    await capture(page, '36-eliminar-jugador')
+    await button('Confirmar eliminación').click()
+    await expect(page.getByText('Álex Martín ya no forma parte de Cadete A.')).toBeVisible()
+    await page.reload()
+    await expect(button('Editar Sara Vega')).toBeVisible()
+    await expect(button('Editar Álex Martín')).toHaveCount(0)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Partidos de Cadete A' }).click()
+    await button('Nuevo partido').click()
+    const former = page.getByRole('group', { name: /Álex Martín/ })
+    await expect(former).toHaveCount(0)
+    await button('Cancelar').click()
+    await page.getByRole('button', { name: /abrir partido contra CD Alameda/i }).click()
+    await expect(former.getByLabel('Goles')).toHaveValue('1')
+    await button('Guardar partido').click()
+    await expect(page.getByText('Partido guardado.')).toBeVisible()
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Entrenamientos de Cadete A' }).click()
+    await page.getByRole('link', { name: /asistencia del 10 de diciembre/i }).click()
+    await expect(former.getByLabel('Nota', { exact: true })).toHaveValue('8')
+    await page.getByRole('group', { name: /Sara Vega/ }).getByLabel('Asistencia').selectOption('present')
+    await button('Guardar asistencia').click()
+    await expect(page.getByText('Asistencia guardada.')).toBeVisible()
+    await page.reload()
+    await expect(former.getByLabel('Nota', { exact: true })).toHaveValue('8')
+  } finally {
+    await page.close()
+    await db.close()
+  }
+})
+
 test('director and coach manage authorized rosters using the same player records', async ({ browser, page }) => {
   const database = await createClubFixture()
   const coachContext = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -93,6 +152,12 @@ test('director and coach manage authorized rosters using the same player records
     await expect(page.getByText('lucia.santos@example.test')).toHaveCount(0)
     await page.goto(otherTeamURL)
     await expect(page.getByRole('heading', { name: 'Irene Santos' })).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.getByRole('button', { name: 'Editar Irene Santos' }).click()
+    await page.getByRole('button', { name: 'Eliminar de la plantilla' }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await page.getByRole('button', { name: 'Confirmar eliminación' }).click()
+    await expect(page.getByRole('heading', { name: 'Aún no hay jugadores' })).toBeVisible()
   } finally {
     await coachContext.close()
     await page.close()

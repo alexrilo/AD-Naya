@@ -59,7 +59,8 @@ export function AttendanceForm({ sheet, gateway, onReload }: {
         const entry = entries[index]
         return (
           <fieldset className="attendance-player" key={player.id} disabled={locked}>
-            <legend>{player.name}{player.jerseyNumber !== null && <small> · Dorsal {player.jerseyNumber}</small>}</legend>
+            <legend>{player.name}{player.jerseyNumber !== null && <small> · Dorsal {player.jerseyNumber}</small>}
+              {player.departed && <small> · Fuera de la plantilla</small>}</legend>
             <div className="attendance-fields">
               <div className="form-field">
                 <label htmlFor={`attendance-status-${player.id}`}>Asistencia</label>

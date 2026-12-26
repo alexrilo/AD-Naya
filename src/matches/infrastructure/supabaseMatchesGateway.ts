@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { recordedPlayers } from '../../shared/infrastructure/recordedPlayers'
 import { readClubRole } from '../../shared/infrastructure/supabaseClubProfile'
 import type { MatchesGateway, MatchSummary } from '../application/matchesGateway'
 
@@ -65,7 +66,7 @@ export function createSupabaseMatchesGateway(client: SupabaseClient): MatchesGat
       }
     },
 
-    async loadMatch(teamId, matchId) {
+    async loadMatch(teamId, matchId, roster) {
       try {
         const { data, error } = await client.from('team_matches')
           .select('id,round,opponent,team_goals,opponent_goals,revision,match_player_stats(player_id,minutes,goals,yellow_cards,red_cards,rating,note)')
@@ -78,6 +79,7 @@ export function createSupabaseMatchesGateway(client: SupabaseClient): MatchesGat
         const { revision, match_player_stats } = data
         return {
           status: 'ready',
+          roster: await recordedPlayers(client, teamId, roster, match_player_stats),
           match: { ...mapMatch(data), revision, players: match_player_stats.map((line) => ({
             playerId: line.player_id,
             minutes: line.minutes,

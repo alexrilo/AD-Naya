@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { reconcileBoardRoster } from '../../shared/application/tacticalBoard'
 import { readClubRole } from '../../shared/infrastructure/supabaseClubProfile'
 import type { TacticalBoard } from '../application/editBoard'
 import type { TacticsGateway } from '../application/tacticsGateway'
@@ -52,7 +53,7 @@ export function createSupabaseTacticsGateway(client: SupabaseClient): TacticsGat
           teamName: data.training_plans.teams.name,
           exercise: { id: data.id, name: data.name, description: data.description },
           players,
-          board: { ...data.tactical_board, players: data.tactical_board.players.filter(({ playerId }) => rosterIds.has(playerId)) },
+          board: reconcileBoardRoster(data.tactical_board, rosterIds),
           revision: data.board_revision,
         }
       } catch {

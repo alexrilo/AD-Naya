@@ -25,13 +25,13 @@ export type TeamMatches =
   | { status: 'not-found' | 'setup-required' | 'unavailable' }
 
 export type MatchDetails =
-  | { status: 'ready'; match: MatchDraft }
+  | { status: 'ready'; match: MatchDraft; roster: RosterPlayer[] }
   | { status: 'not-found' | 'unavailable' }
 
 export type MatchSaveResult = 'saved' | 'conflict' | 'forbidden' | 'unavailable' | 'goals-mismatch'
 
 export interface MatchesGateway {
   load(teamId: string, userId: string): Promise<TeamMatches>
-  loadMatch(teamId: string, matchId: string): Promise<MatchDetails>
+  loadMatch(teamId: string, matchId: string, roster: RosterPlayer[]): Promise<MatchDetails>
   save(teamId: string, draft: MatchDraft): Promise<MatchSaveResult>
 }

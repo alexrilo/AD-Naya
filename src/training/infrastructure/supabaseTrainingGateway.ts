@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { reconcileBoardRoster } from '../../shared/application/tacticalBoard'
 import { readClubRole } from '../../shared/infrastructure/supabaseClubProfile'
 import type { TrainingGateway } from '../application/trainingGateway'
 
@@ -31,6 +32,7 @@ export function createSupabaseTrainingGateway(client: SupabaseClient): TrainingG
         if (error?.code === 'PGRST200' || error?.code === '42P01') return { status: 'setup-required' }
         if (error || profile.error) return { status: 'unavailable' }
         if (!data || !profile.data) return { status: 'not-found' }
+        const rosterIds = new Set(data.players.map(({ id }) => id))
 
         return {
           status: 'ready',
@@ -45,7 +47,9 @@ export function createSupabaseTrainingGateway(client: SupabaseClient): TrainingG
             date: plan.training_date,
             createdBy: plan.created_by,
             exercises: plan.training_exercises.toSorted((a, b) => a.position - b.position)
-              .map(({ id, name, description, tactical_board }) => ({ id, name, description, board: tactical_board })),
+              .map(({ id, name, description, tactical_board }) => ({
+                id, name, description, board: reconcileBoardRoster(tactical_board, rosterIds),
+              })),
           })),
         }
       } catch {

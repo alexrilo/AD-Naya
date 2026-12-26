@@ -347,6 +347,23 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
           break
         }
 
+        case '/rest/v1/roster_departures': {
+          if (request.method() === 'POST') {
+            const { team_id, player_id } = request.postDataJSON()
+            const [departure] = await queryAs(database, userId,
+              'insert into public.roster_departures(team_id, player_id) values ($1,$2) returning player_id',
+              [team_id, player_id])
+            await route.fulfill({ json: departure })
+          } else {
+            const ids = url.searchParams.get('player_id')?.slice(4, -1).split(',')
+            const rows = await queryAs(database, userId,
+              'select player_id, player_name from public.roster_departures where team_id=$1 and player_id=any($2::uuid[])',
+              [url.searchParams.get('team_id')?.slice(3), ids])
+            await route.fulfill({ json: rows })
+          }
+          break
+        }
+
         case '/rest/v1/players': {
           if (request.method() === 'GET') {
             if (url.searchParams.get('select')?.includes('teams!inner')) {

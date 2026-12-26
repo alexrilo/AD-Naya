@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Player, PlayerInput, RosterGateway } from '../application/rosterGateway'
+import type { Player, PlayerInput, RemovePlayerResult, RosterGateway } from '../application/rosterGateway'
 import { MAX_PLAYER_EMAIL_LENGTH, MAX_PLAYER_NAME_LENGTH, savePlayer } from '../application/savePlayer'
 import type { SavePlayerError } from '../application/savePlayer'
 import './roster.css'
@@ -15,11 +15,18 @@ const errorMessage: Record<SavePlayerError, string> = {
   unavailable: 'No se ha podido guardar el jugador. Vuelve a intentarlo.',
 }
 
-export function PlayerEditor({ player, gateway, onCancel, onSaved, title, description, manageMedical = false }: {
+const removalErrors: Record<Exclude<RemovePlayerResult, 'removed'>, string> = {
+  forbidden: 'El jugador ya no está en esta plantilla o has perdido el acceso. Vuelve a Equipos para comprobarlo.',
+  unavailable: 'No se ha podido eliminar al jugador. Comprueba tu conexión y vuelve a intentarlo.',
+  'setup-required': 'El club aún tiene que activar las bajas de jugadores en Supabase.',
+}
+
+export function PlayerEditor({ player, gateway, onCancel, onSaved, removal, title, description, manageMedical = false }: {
   player: PlayerInput
   gateway: Pick<RosterGateway, 'save'>
   onCancel: () => void
   onSaved: (player: Player) => void
+  removal?: { teamName: string; confirm: () => Promise<RemovePlayerResult> }
   manageMedical?: boolean
   title?: string
   description?: string
@@ -31,13 +38,22 @@ export function PlayerEditor({ player, gateway, onCancel, onSaved, title, descri
   const [expiresOn, setExpiresOn] = useState(player.medicalExpiresOn ?? '')
   const expiryInput = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [removalError, setRemovalError] = useState('')
+  const removalButton = useRef<HTMLButtonElement>(null)
+  const cancelRemoval = useRef<HTMLButtonElement>(null)
   const [error, setError] = useState<SavePlayerError | null>(null)
   const firstNameInput = useRef<HTMLInputElement>(null)
   const lastNameInput = useRef<HTMLInputElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
   const jerseyNumberInput = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { firstNameInput.current?.focus() }, [])
+  const returningToEditor = useRef(false)
+  useEffect(() => {
+    if (confirming) cancelRemoval.current?.focus()
+    else if (returningToEditor.current) removalButton.current?.focus()
+    else firstNameInput.current?.focus()
+  }, [confirming])
 
   useEffect(() => {
     if (error === 'invalid-medical-date') expiryInput.current?.focus()
@@ -65,6 +81,40 @@ export function PlayerEditor({ player, gateway, onCancel, onSaved, title, descri
 
     if (typeof result === 'string') setError(result)
     else onSaved(result)
+  }
+
+  if (confirming && removal) {
+    function cancel() {
+      if (pending) return
+      returningToEditor.current = true
+      setConfirming(false)
+      setRemovalError('')
+    }
+
+    return (
+      <section className="workspace-editor roster-confirm" aria-labelledby="remove-player-title"
+        aria-busy={pending} onKeyDown={(event) => { if (event.key === 'Escape') cancel() }}>
+        <h2 id="remove-player-title">¿Eliminar a {player.firstName} {player.lastName} de {removal.teamName}?</h2>
+        <p>Dejará de aparecer en la plantilla. Se conservarán sus estadísticas de partidos y sus asistencias anteriores.</p>
+        {removalError && <p className="form-error" role="alert">{removalError}</p>}
+        <div className="workspace-editor-actions">
+          <button ref={cancelRemoval} className="secondary-button" type="button" disabled={pending} onClick={cancel}>
+            Cancelar
+          </button>
+          <button className="primary-button" type="button" disabled={pending} onClick={async () => {
+            setPending(true)
+            setRemovalError('')
+            const result = await removal.confirm()
+            if (result !== 'removed') {
+              setRemovalError(removalErrors[result])
+              setPending(false)
+            }
+          }}>
+            {pending ? 'Eliminando…' : 'Confirmar eliminación'}
+          </button>
+        </div>
+      </section>
+    )
   }
 
   return (
@@ -155,6 +205,13 @@ export function PlayerEditor({ player, gateway, onCancel, onSaved, title, descri
           Cancelar
         </button>
       </div>
+      {player.id && removal && (
+        <div className="roster-removal">
+          <button type="button" ref={removalButton} disabled={pending} onClick={() => setConfirming(true)}>
+            Eliminar de la plantilla
+          </button>
+        </div>
+      )}
     </form>
   )
 }

@@ -13,6 +13,32 @@ beforeEach(async () => {
 
 afterEach(() => database?.close())
 
+it('allows removal only by the assigned coach or director and keeps the original records', async () => {
+  const [{ id }] = await queryAs<{ id: string }>(database, director, `
+    select public.save_player_with_medical($1, null, 'Ana', 'Gil', '7', null, current_date) as id
+  `, [cadete])
+  const remove = 'insert into public.roster_departures(team_id, player_id) values ($1,$2) returning player_id'
+  for (const actor of [null, otherUser, coachB]) {
+    await expect(queryAs(database, actor, remove, [cadete, id])).rejects.toMatchObject({ code: '42501' })
+  }
+  await expect(queryAs(database, coachB, remove, [infantil, id])).rejects.toMatchObject({ code: '42501' })
+  expect(await queryAs(database, coachA, remove, [cadete, id])).toEqual([{ player_id: id }])
+  expect(await queryAs(database, director, 'select id from public.players where id=$1', [id])).toEqual([])
+  expect(await queryAs(database, director, 'select public.get_medical_alerts() as items')).toEqual([{ items: [] }])
+  await expect(database.transaction(async (tx) => {
+    await tx.exec('set local role service_role')
+    await tx.query('insert into public.gmail_notices(request_id, player_id) values (gen_random_uuid(), $1)', [id])
+  })).rejects.toMatchObject({ code: '42501' })
+  expect(await queryAs(database, coachA, "update public.players set first_name='Otra' where id=$1 returning id", [id])).toEqual([])
+  expect(await queryAs(database, coachB, 'select * from public.roster_departures')).toEqual([])
+  expect(await queryAs(database, coachA, 'select player_name from public.roster_departures')).toEqual([{ player_name: 'Ana Gil' }])
+  expect((await database.query('select id from public.players where id=$1', [id])).rows).toHaveLength(1)
+  await expect(queryAs(database, coachA, remove, [cadete, id])).rejects.toMatchObject({ code: '42501' })
+  await expect(queryAs(database, director, 'delete from public.roster_departures')).rejects.toMatchObject({ code: '42501' })
+  const [other] = await queryAs<{ id: string }>(database, director, 'select id from public.players where team_id=$1', [infantil])
+  expect(await queryAs(database, director, remove, [infantil, other.id])).toHaveLength(1)
+})
+
 const insertPlayer = `
   insert into public.players (team_id, first_name, last_name)
   values ($1, $2, $3) returning id

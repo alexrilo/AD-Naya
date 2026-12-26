@@ -119,9 +119,25 @@ Si das de alta al jugador al revisar un acta, también puedes introducir su corr
 1. Pulsa **Editar** en la fila del jugador.
 2. Corrige el nombre, los apellidos, el dorsal o el correo y pulsa **Guardar jugador**. Para quitar el dorsal o el correo, deja vacío el campo correspondiente. **Cancelar** cierra el formulario y descarta la edición.
 
-Dirección deportiva puede gestionar la plantilla de cualquier equipo. Cada entrenador puede consultar, añadir y editar jugadores en sus equipos asignados. Para comprobar los permisos, abre un equipo asignado con la cuenta de entrenador, guarda un jugador y confirma que aparece al recargar. Si abres en esa misma sesión el enlace de una plantilla ajena, Naya muestra **Plantilla no disponible**.
+Dirección deportiva puede gestionar la plantilla de cualquier equipo. Cada entrenador puede consultar, añadir, editar y dar de baja a jugadores de sus equipos asignados. Si abres con la cuenta de entrenador el enlace de una plantilla ajena, Naya muestra **Plantilla no disponible**.
 
 Si aparece **Configuración de plantillas pendiente**, consulta cómo [activar plantillas en Supabase](../README.md#activar-plantillas-en-supabase).
+
+### Eliminar a un jugador de la plantilla
+
+1. Abre **Plantilla** en el equipo y pulsa **Editar** junto al jugador.
+2. Al final del formulario, pulsa **Eliminar de la plantilla**.
+
+![Formulario de edición de Álex Martín con el botón Eliminar de la plantilla](capturas/35-editar-jugador.png)
+
+3. Comprueba el nombre del jugador y el equipo. Si te has equivocado, pulsa **Cancelar** o la tecla **Esc** para volver al formulario sin perder los cambios pendientes.
+4. Pulsa **Confirmar eliminación**. La aplicación vuelve a la plantilla y confirma la baja.
+
+![Confirmación de la baja de Álex Martín en Cadete A](capturas/36-eliminar-jugador.png)
+
+El jugador deja de aparecer en la plantilla, en los nuevos partidos y listas de asistencia y en los avisos de reconocimiento médico. En los partidos y las asistencias donde ya tenía datos, aparece como **Fuera de la plantilla** y conserva sus estadísticas y valoraciones. En las pizarras guardadas, su ficha pasa a ser una ficha libre.
+
+La aplicación no permite deshacer la baja. Si vuelves a añadir al jugador, se crea una ficha nueva con un historial independiente.
 
 ## Gestionar reconocimientos médicos y notificaciones
 

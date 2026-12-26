@@ -49,6 +49,15 @@ export function RosterScreen({ teamId, gateway, user, signOut }: {
   }
 
   const ready = roster?.status === 'ready' ? roster : undefined
+  const playerId = draft?.id
+
+  function finishEditing(message: string) {
+    setNotice(message)
+    editorTrigger.current = null
+    setDraft(null)
+    pageHeading.current?.focus()
+    reload()
+  }
 
   return (
     <Workspace user={user} signOut={signOut} role={ready?.role}>
@@ -105,13 +114,17 @@ export function RosterScreen({ teamId, gateway, user, signOut }: {
               manageMedical={ready.role === 'director'}
               gateway={gateway}
               onCancel={() => setDraft(null)}
-              onSaved={() => {
-                setNotice(draft.id ? 'Cambios guardados.' : 'Jugador añadido.')
-                editorTrigger.current = null
-                setDraft(null)
-                pageHeading.current?.focus()
-                reload()
-              }}
+              onSaved={() => finishEditing(draft.id ? 'Cambios guardados.' : 'Jugador añadido.')}
+              removal={playerId ? {
+                teamName: ready.team.name,
+                confirm: async () => {
+                  const result = await gateway.remove(teamId, playerId)
+                  if (result === 'removed') {
+                    finishEditing(`${draft.firstName} ${draft.lastName} ya no forma parte de ${ready.team.name}.`)
+                  }
+                  return result
+                },
+              } : undefined}
             />
           )}
           {ready.players.length === 0 ? (

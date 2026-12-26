@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { recordedPlayers } from '../../shared/infrastructure/recordedPlayers'
 import { readClubRole } from '../../shared/infrastructure/supabaseClubProfile'
 import type { AttendanceGateway, AttendanceStatus } from '../application/attendanceGateway'
 
@@ -40,12 +41,12 @@ export function createSupabaseAttendanceGateway(client: SupabaseClient): Attenda
             date: data.training_date,
             teamName: data.teams.name,
             role: profile.data.role,
-            players: data.teams.players
+            players: await recordedPlayers(client, teamId, data.teams.players
               .toSorted((a, b) => playerNameOrder.compare(a.last_name, b.last_name)
                 || playerNameOrder.compare(a.first_name, b.first_name) || a.id.localeCompare(b.id))
               .map(({ id, first_name, last_name, jersey_number }) => ({
                 id, name: `${first_name} ${last_name}`, jerseyNumber: jersey_number,
-              })),
+              })), data.training_attendance),
             entries: data.training_attendance.map(({ player_id, status, rating, note }) => ({
               playerId: player_id, status, rating, note,
             })),
