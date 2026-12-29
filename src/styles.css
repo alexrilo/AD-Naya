@@ -147,27 +147,6 @@ button, input {
 .google-login:hover { border-color: var(--ink); }
 .google-login:disabled { opacity: 0.65; cursor: wait; }
 
-.login-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-  margin-block: 1.2rem;
-}
-
-.login-divider::before, .login-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #dcd9d6;
-}
-
-.auth-form {
-  display: grid;
-  gap: 1.2rem;
-}
-
 .form-field {
   display: grid;
   gap: 0.4rem;
@@ -195,42 +174,6 @@ button, input {
 
 .form-field input[aria-invalid='true'] {
   border-color: var(--error);
-}
-
-.password-field {
-  position: relative;
-}
-
-.password-field input {
-  /* The visibility toggle occupies the end of the field. */
-  padding-inline-end: 3.5rem;
-}
-
-.password-toggle {
-  position: absolute;
-  inset-inline-end: 0.25rem;
-  inset-block-start: 50%;
-  display: grid;
-  place-items: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0;
-  transform: translateY(-50%);
-  border: 0;
-  border-radius: 0.3rem;
-  color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-}
-
-.password-toggle:hover,
-.password-toggle:active {
-  color: var(--action);
-  background: #f7ecee;
-}
-
-.password-toggle:focus-visible {
-  outline-offset: -2px;
 }
 
 .form-error,

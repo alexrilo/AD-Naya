@@ -3,7 +3,7 @@ import type { CoachCredentials, CoachRegistrationResult } from '../../../supabas
 
 export type { CoachCredentials, CoachRegistrationResult }
 export {
-  MAX_COACH_EMAIL_LENGTH, MAX_COACH_NAME_LENGTH, MIN_COACH_PASSWORD_LENGTH,
+  MAX_COACH_EMAIL_LENGTH, MAX_COACH_NAME_LENGTH,
 } from '../../../supabase/functions/register-coach/registration'
 
 export interface CoachRegistrationGateway {

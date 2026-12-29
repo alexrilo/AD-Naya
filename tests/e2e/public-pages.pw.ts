@@ -9,7 +9,7 @@ test('the login links to public information and privacy', async ({ page }) => {
   await footer.getByRole('link', { name: 'Sobre AD Naya' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('AD Naya')
   await page.getByRole('link', { name: 'Iniciar sesión' }).click()
-  await expect(page.getByLabel('Correo electrónico')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continuar con Google' })).toBeVisible()
 })
 
 test.describe('public pages without a session or JavaScript', () => {

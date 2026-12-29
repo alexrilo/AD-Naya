@@ -1,5 +1,11 @@
 project_id = "naya"
 
+[auth]
+enable_signup = false
+
+[auth.email]
+enabled = false
+
 [functions.register-coach]
 verify_jwt = true
 

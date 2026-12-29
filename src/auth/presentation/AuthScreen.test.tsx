@@ -16,10 +16,6 @@ function renderAuth() {
       onUserChange = listener
       return unsubscribe
     }),
-    signIn: vi.fn(async () => {
-      onUserChange(coach)
-      return null
-    }),
     signOut: vi.fn(async () => {
       onUserChange(null)
       return null
@@ -52,7 +48,8 @@ describe('club login', () => {
     const google = screen.getByRole('button', { name: 'Continuar con Google' })
     await user.click(google)
     expect((await screen.findByRole('alert')).textContent).toContain('Google')
-    expect(app.gateway.signIn).not.toHaveBeenCalled()
+    expect(screen.queryByLabelText('Correo electrónico')).toBeNull()
+    expect(screen.queryByText(/contraseña/i)).toBeNull()
     await user.click(google)
     expect(app.gateway.signInWithGoogle).toHaveBeenCalledTimes(2)
     app.restore(coach)
@@ -72,59 +69,13 @@ describe('club login', () => {
     expect(app.unsubscribe).toHaveBeenCalledOnce()
   })
 
-  it('signs in with a keyboard submission and returns to login after sign-out', async () => {
+  it('returns to Google as the only option after signing out', async () => {
     const user = userEvent.setup()
     const app = renderAuth()
-    app.restore(null)
-
-    await user.type(screen.getByLabelText('Correo electrónico'), coach.email)
-    await user.type(screen.getByLabelText('Contraseña'), 'clave de prueba{Enter}')
-
-    expect(app.gateway.signIn).toHaveBeenCalledWith({
-      email: coach.email,
-      password: 'clave de prueba',
-    })
-    expect(await screen.findByRole('heading', { name: 'Sesión iniciada' })).toBeTruthy()
-
+    app.restore(coach)
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-
     expect(app.gateway.signOut).toHaveBeenCalledOnce()
-    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeTruthy()
-    expect((screen.getByLabelText('Contraseña') as HTMLInputElement).value).toBe('')
-  })
-
-  it('shows errors and lets the user retry with the same email', async () => {
-    const user = userEvent.setup()
-    const app = renderAuth()
-    const authenticate = vi.mocked(app.gateway.signIn)
-    authenticate.mockResolvedValueOnce('invalid-credentials')
-    app.restore(null)
-
-    const email = screen.getByLabelText('Correo electrónico') as HTMLInputElement
-    const password = screen.getByLabelText('Contraseña') as HTMLInputElement
-    await user.type(email, coach.email)
-    await user.type(password, 'incorrecta')
-    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
-
-    expect((await screen.findByRole('alert')).textContent).toContain('no son correctos')
-    expect(email.value).toBe(coach.email)
-    await user.clear(password)
-    await user.type(password, 'clave de prueba{Enter}')
-
-    expect(await screen.findByRole('heading', { name: 'Sesión iniciada' })).toBeTruthy()
-  })
-
-  it('toggles password visibility while retaining the typed password', async () => {
-    const user = userEvent.setup()
-    const app = renderAuth()
-    app.restore(null)
-    const password = screen.getByLabelText('Contraseña') as HTMLInputElement
-
-    await user.type(password, 'clave de prueba')
-    await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
-    expect(password.type).toBe('text')
-    expect(password.value).toBe('clave de prueba')
-    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }))
-    expect(password.type).toBe('password')
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Continuar con Google' })])
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 })

@@ -34,18 +34,17 @@ Deno.serve(createRegisterCoachHandler({
     return profile.data?.role === 'director' ? { directorId: user.id } : 'forbidden'
   },
 
-  async createAccount(directorId, { name, email, password }) {
+  async createAccount(directorId, { name, email }) {
     if (!secretKey) return 'setup-required'
     const admin = createClient(url, secretKey, { auth })
     const readiness = await admin.rpc('coach_registration_ready')
     if (readiness.error || readiness.data !== true) return 'setup-required'
 
     const { data, error } = await admin.auth.admin.createUser({
-      email, email_confirm: true, ...(password ? { password } : {}),
+      email, email_confirm: true,
       app_metadata: { naya_coach: { name, registered_by: directorId } },
     })
     if (error?.code === 'email_exists' || error?.code === 'user_already_exists') return 'duplicate-email'
-    if (error?.code === 'weak_password') return 'invalid-password'
     if (error?.code === 'email_address_invalid') return 'invalid-email'
     return !error && data.user ? 'created' : 'unavailable'
   },

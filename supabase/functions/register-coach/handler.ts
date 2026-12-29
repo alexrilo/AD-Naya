@@ -25,7 +25,6 @@ const statusCodes: Record<CoachRegistrationResult, number> = {
   unavailable: 503,
   'invalid-name': 400,
   'invalid-email': 400,
-  'invalid-password': 400,
 }
 
 function respond(code: CoachRegistrationResult) {
@@ -46,7 +45,7 @@ export function createRegisterCoachHandler({ authorize, createAccount, googleEna
       const body: unknown = await request.json().catch(() => null)
       const input = validateCoachCredentials(body)
       if (typeof input === 'string') return respond(input)
-      if (input.google && !await googleEnabled()) return respond('google-disabled')
+      if (!await googleEnabled()) return respond('google-disabled')
       return respond(await createAccount(authorization.directorId, input))
     } catch {
       return respond('unavailable')

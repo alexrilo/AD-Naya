@@ -6,7 +6,11 @@ import { coachA, director, queryAs } from '../database/clubFixture'
 
 export const directorEmail = 'direccion@example.test'
 export const coachEmail = 'entrenadora@example.test'
-export const testPassword = 'contraseña de la prueba automatizada'
+const googleAccounts = new WeakMap<BrowserContext, string>()
+
+export function selectGoogleAccount(context: BrowserContext, email: string) {
+  googleAccounts.set(context, email)
+}
 
 const accounts = [
   { id: director, email: directorEmail },
@@ -14,12 +18,13 @@ const accounts = [
 ].map((account) => ({
   ...account,
   aud: 'authenticated',
-  app_metadata: {},
+  app_metadata: { providers: ['email', 'google'] },
+  identities: [{ provider: 'google' }],
   user_metadata: {},
   created_at: '2026-01-01T00:00:00Z',
 }))
 type FixtureUser = typeof accounts[number]
-const registrations = new WeakMap<PGlite, Map<string, { user: FixtureUser; password?: string }>>()
+const registrations = new WeakMap<PGlite, Map<string, FixtureUser>>()
 
 function encode(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -27,7 +32,7 @@ function encode(value: unknown) {
 
 export async function connectSupabaseFixture(context: BrowserContext, database: PGlite, onMail?: (mail: NoticeMail) => void) {
   const tokens = new Map<string, FixtureUser>()
-  const newAccounts = registrations.get(database) ?? new Map<string, { user: FixtureUser; password?: string }>()
+  const newAccounts = registrations.get(database) ?? new Map<string, FixtureUser>()
   registrations.set(database, newAccounts)
   const sendNotice = createNoticeHandler({
     configured: async () => Boolean(onMail),
@@ -58,7 +63,7 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
         'select role from public.club_profiles where id = $1', [user.id])
       return profile?.role === 'director' ? { directorId: user.id } : 'forbidden'
     },
-    async createAccount(directorId, { name, email, password }) {
+    async createAccount(directorId, { name, email }) {
       if (accounts.some((user) => user.email === email) || newAccounts.has(email)) return 'duplicate-email'
       const user = { ...accounts[0], id: crypto.randomUUID(), email }
       await database.transaction(async (tx) => {
@@ -67,7 +72,7 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
           user.id, { naya_coach: { name, registered_by: directorId } },
         ])
       })
-      newAccounts.set(email, { user, password })
+      newAccounts.set(email, user)
       return 'created'
     },
   })
@@ -80,7 +85,7 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
 
     switch (url.pathname) {
       case '/auth/v1/settings':
-        await route.fulfill({ json: { external: { google: true } } })
+        await route.fulfill({ json: { disable_signup: true, external: { google: true, email: false } } })
         return
       case '/auth/v1/authorize': {
         const redirect = url.searchParams.get('redirect_to')!
@@ -94,17 +99,16 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
       case '/auth/v1/token': {
         const body = request.postDataJSON()
         const oauth = url.searchParams.get('grant_type') === 'pkce' && body.auth_code === 'fixture-code' && body.code_verifier
-        const email = oauth ? coachEmail : body.email
-        const registered = newAccounts.get(email)
-        const user = registered?.user ?? accounts.find((item) => item.email === email)
-        if (!user || (!oauth && (!body.password || body.password !== (registered ? registered.password : testPassword)))) {
+        const email = googleAccounts.get(context) ?? coachEmail
+        const user = newAccounts.get(email) ?? accounts.find((item) => item.email === email)
+        if (!user || !oauth) {
           await route.fulfill({ status: 400, json: { code: 'invalid_credentials' } })
           return
         }
 
         const accessToken = [
           encode({ alg: 'HS256' }),
-          encode({ sub: user.id, exp: Math.floor(Date.now() / 1000) + 3600 }),
+          encode({ sub: user.id, amr: [{ method: 'oauth' }], exp: Math.floor(Date.now() / 1000) + 3600 }),
           'fixture',
         ].join('.')
         tokens.set(accessToken, user)

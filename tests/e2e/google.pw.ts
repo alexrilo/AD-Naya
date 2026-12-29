@@ -11,6 +11,8 @@ test('Google returns via PKCE and keeps the existing coach permissions', async (
     await page.goto('/')
     const google = page.getByRole('button', { name: 'Continuar con Google' })
     await expect(google).toBeVisible()
+    await expect(page.locator('input')).toHaveCount(0)
+    await expect(page.getByRole('button')).toHaveCount(1)
     await google.click()
     await expect(page.getByRole('heading', { name: 'Mis equipos' })).toBeVisible()
     await expect(page.getByText(coachEmail)).toBeVisible()

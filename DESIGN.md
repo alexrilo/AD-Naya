@@ -89,20 +89,10 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.control}"
     padding: "0.7rem 0.9rem"
-  input-password:
+  button-google:
     backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
     rounded: "{rounded.control}"
-    padding: "0.7rem 3.5rem 0.7rem 0.9rem"
-  button-visibility:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
-    rounded: "{rounded.inset-control}"
-    padding: "0px"
-  button-visibility-hover:
-    backgroundColor: "{colors.control-hover}"
-    textColor: "{colors.primary}"
   form-error:
     textColor: "{colors.error}"
     typography: "{typography.feedback}"
@@ -183,11 +173,11 @@ Campos y botón principal comparten esquinas ligeramente redondeadas (0.45rem). 
 
 El botón principal ocupa todo el ancho del formulario. Usa rojo con texto blanco, una altura mínima igual a la del campo (3.25rem) y relleno de 0.75rem en vertical y 1rem en horizontal. Solo anima el color de fondo (160ms, `ease-out`) y elimina la transición con la preferencia de movimiento reducido. Durante el envío cambia el texto, atenúa el fondo y queda deshabilitado.
 
-El control de visibilidad utiliza un ojo de trazo continuo dentro de un área pulsable de 2.75rem por lado. Al mostrar la contraseña, cambia el nombre accesible y añade una línea diagonal al icono. Al pasar el puntero o pulsar, el icono se vuelve rojo sobre rosa tenue.
+El acceso ofrece un único botón «Continuar con Google», con el icono de Google a la izquierda del texto, fondo blanco y borde fino.
 
 ### Inputs / Fields
 
-Cada campo usa una etiqueta visible, fondo blanco, borde de 1px y la misma altura mínima que el botón principal. El campo de contraseña reserva espacio al final para el control de visibilidad. El foco visible se marca con un contorno azul de 2px y una separación exterior de 3px. El control de visibilidad lleva ese contorno hacia el interior (-2px) para mantenerlo dentro del campo.
+Cada campo usa una etiqueta visible, fondo blanco, borde de 1px y la misma altura mínima que el botón principal. El foco visible se marca con un contorno azul de 2px y una separación exterior de 3px.
 
 El borde se vuelve rojo cuando el campo tiene un error de validación. El mensaje queda en el flujo del formulario, junto a los controles, y se vincula al campo afectado.
 

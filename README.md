@@ -16,14 +16,14 @@ Requiere Node.js 22.12 o posterior.
 1. En [Google Cloud](https://console.cloud.google.com/auth/clients), crea un cliente OAuth de tipo **Aplicación web** para el inicio de sesión. Añade la URI de redirección que indica Supabase, `https://REF_DEL_PROYECTO.supabase.co/auth/v1/callback`. Si el proyecto está en pruebas, incluye a los usuarios del club en **Audience → Test users**.
 2. En **Supabase → Authentication → Providers → Google**, activa el proveedor, pega el identificador y el secreto del cliente y guarda. Mantén el secreto fuera de Vite y del repositorio. El acceso solicita identificación básica, correo y perfil. La autorización del buzón de Gmail se gestiona aparte.
 3. En **URL Configuration**, configura `https://ad-naya.pages.dev` como **Site URL** y admite el retorno a `https://ad-naya.pages.dev/`. Para pruebas locales añade `http://localhost:5173/` y `http://127.0.0.1:5173/`.
-4. Desactiva **Allow new users to sign up**. Dirección crea las cuentas desde la aplicación. Usa el mismo correo confirmado en Supabase y en Google para conservar el usuario, el rol y los equipos. Comprueba el acceso con una cuenta del club y que una cuenta desconocida no obtiene acceso.
+4. Deja activo solo el proveedor **Google**. Desactiva **Email** y **Allow new users to sign up**. Dirección crea las cuentas desde la aplicación. Usa el mismo correo confirmado en Supabase y en Google para conservar el usuario, el rol y los equipos. Comprueba el acceso con una cuenta del club y que una cuenta desconocida no obtiene acceso.
 
 Consulta la [configuración de Google en Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) y la [vinculación de identidades](https://supabase.com/docs/guides/auth/auth-identity-linking).
 
 ## Activar equipos en Supabase
 
 1. Aplica la [migración de equipos y permisos](supabase/migrations/20261207102421_club_teams_and_permissions.sql) al proyecto Supabase. Si usas su **SQL Editor**, copia el contenido completo del archivo y ejecútalo una vez. Mantén un único método para registrar las migraciones del proyecto.
-2. En **Authentication → Users**, comprueba que existe una cuenta con correo confirmado para cada persona. Si necesitas crear una cuenta de prueba, elige **Add user → Create new user**, indica el correo y la contraseña, y deja marcado **Auto Confirm User**.
+2. En **Authentication → Users**, comprueba que la cuenta de dirección tiene el mismo correo confirmado que utilizará en Google. Para el primer alta, usa la API de administración de Supabase desde el servidor con el correo verificado por el club y `email_confirm: true`. No habilites el registro público. El resto de entrenadores se registra desde Naya.
 3. Copia el **UID** de cada cuenta. Como administrador de Supabase, registra su nombre y su rol desde **SQL Editor**. Sustituye los UID de ejemplo por los que hayas copiado.
 
 ```sql

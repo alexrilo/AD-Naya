@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
-import { testPassword } from './supabaseFixture'
+import { selectGoogleAccount } from './supabaseFixture'
 
 export async function signIn(page: Page, email: string) {
-  await page.getByLabel('Correo electrónico').fill(email)
-  await page.getByLabel('Contraseña', { exact: true }).fill(testPassword)
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+  selectGoogleAccount(page.context(), email)
+  await page.getByRole('button', { name: 'Continuar con Google' }).click()
+  await page.getByRole('button', { name: 'Cerrar sesión' }).waitFor()
 }
 
 export async function capture(page: Page, filename: string, fullPage = false) {
