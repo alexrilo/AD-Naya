@@ -19,7 +19,7 @@ const accounts = [
   created_at: '2026-01-01T00:00:00Z',
 }))
 type FixtureUser = typeof accounts[number]
-const registrations = new WeakMap<PGlite, Map<string, { user: FixtureUser; password: string }>>()
+const registrations = new WeakMap<PGlite, Map<string, { user: FixtureUser; password?: string }>>()
 
 function encode(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -27,7 +27,7 @@ function encode(value: unknown) {
 
 export async function connectSupabaseFixture(context: BrowserContext, database: PGlite, onMail?: (mail: NoticeMail) => void) {
   const tokens = new Map<string, FixtureUser>()
-  const newAccounts = registrations.get(database) ?? new Map<string, { user: FixtureUser; password: string }>()
+  const newAccounts = registrations.get(database) ?? new Map<string, { user: FixtureUser; password?: string }>()
   registrations.set(database, newAccounts)
   const sendNotice = createNoticeHandler({
     configured: async () => Boolean(onMail),
@@ -50,6 +50,7 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
     },
   })
   const registerCoach = createRegisterCoachHandler({
+    googleEnabled: async () => true,
     async authorize(token) {
       const user = tokens.get(token)
       if (!user) return 'unauthenticated'
@@ -78,11 +79,25 @@ export async function connectSupabaseFixture(context: BrowserContext, database: 
     const account = tokens.get(token)
 
     switch (url.pathname) {
+      case '/auth/v1/settings':
+        await route.fulfill({ json: { external: { google: true } } })
+        return
+      case '/auth/v1/authorize': {
+        const redirect = url.searchParams.get('redirect_to')!
+        if (url.searchParams.get('provider') !== 'google' || !url.searchParams.has('code_challenge')) {
+          await route.abort()
+          return
+        }
+        await route.fulfill({ status: 302, headers: { location: redirect + '?code=fixture-code' } })
+        return
+      }
       case '/auth/v1/token': {
-        const { email, password } = request.postDataJSON()
+        const body = request.postDataJSON()
+        const oauth = url.searchParams.get('grant_type') === 'pkce' && body.auth_code === 'fixture-code' && body.code_verifier
+        const email = oauth ? coachEmail : body.email
         const registered = newAccounts.get(email)
         const user = registered?.user ?? accounts.find((item) => item.email === email)
-        if (!user || password !== (registered?.password ?? testPassword)) {
+        if (!user || (!oauth && (!body.password || body.password !== (registered ? registered.password : testPassword)))) {
           await route.fulfill({ status: 400, json: { code: 'invalid_credentials' } })
           return
         }

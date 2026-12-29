@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
 import { ClubBrand } from '../../shared/presentation/ClubBrand'
+import googleIcon from '../../assets/google.svg'
 import type { AuthGateway, AuthUser } from '../application/authGateway'
 import { signIn } from '../application/signIn'
 import type { SignInError } from '../application/signIn'
+
+const googleMessages = {
+  'not-configured': 'El club aún no ha activado Google. Puedes entrar con tu contraseña.',
+  signup_disabled: 'El club no ha registrado esta cuenta. Elige otra o consulta con dirección deportiva.',
+  access_denied: 'Se ha cancelado el acceso con Google. Puedes elegir otra cuenta.',
+  unavailable: 'No se ha podido iniciar sesión con Google. Vuelve a intentarlo.',
+}
 
 const signInMessage: Record<SignInError, string> = {
   'invalid-email': 'Introduce un correo electrónico válido.',
@@ -72,15 +80,18 @@ function SignInForm({ gateway, heading }: { gateway: AuthGateway; heading: Headi
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [pending, setPending] = useState(false)
+  const [googlePending, setGooglePending] = useState(false)
+  const [googleError, setGoogleError] = useState<keyof typeof googleMessages | undefined>(gateway.googleReturnError)
   const [error, setError] = useState<SignInError | null>(null)
   const emailField = useRef<HTMLInputElement>(null)
   const passwordField = useRef<HTMLInputElement>(null)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending) return
+    if (pending || googlePending) return
 
     setError(null)
+    setGoogleError(undefined)
     setPending(true)
     const result = await signIn(gateway, { email, password })
     setPending(false)
@@ -93,7 +104,20 @@ function SignInForm({ gateway, heading }: { gateway: AuthGateway; heading: Headi
   return (
     <>
       <h1 tabIndex={-1} ref={heading}>Iniciar sesión</h1>
-      <p>Accede al espacio de tu club.</p>
+      <p>Usa el correo que registró el club.</p>
+      <button className="google-login" type="button" disabled={pending || googlePending} onClick={async () => {
+        setError(null)
+        setGoogleError(undefined)
+        setGooglePending(true)
+        const result = await gateway.signInWithGoogle()
+        setGooglePending(false)
+        if (result) setGoogleError(result)
+      }}>
+        <img src={googleIcon} alt="" width="20" height="20" />
+        {googlePending ? 'Abriendo Google…' : 'Continuar con Google'}
+      </button>
+      {googleError && <p className="form-error" role="alert">{googleMessages[googleError]}</p>}
+      <div className="login-divider">o con contraseña</div>
       <form className="auth-form" onSubmit={submit} noValidate aria-busy={pending}>
         <div className="form-field">
           <label htmlFor="email">Correo electrónico</label>
@@ -153,7 +177,7 @@ function SignInForm({ gateway, heading }: { gateway: AuthGateway; heading: Headi
           </div>
         </div>
         {error && <p className="form-error" id="auth-error" role="alert">{signInMessage[error]}</p>}
-        <button className="primary-button" type="submit" disabled={pending}>
+        <button className="primary-button" type="submit" disabled={pending || googlePending}>
           {pending ? 'Iniciando sesión…' : 'Iniciar sesión'}
         </button>
       </form>

@@ -11,6 +11,7 @@ function renderAuth() {
   let onUserChange: (user: AuthUser | null) => void = () => {}
   const unsubscribe = vi.fn()
   const gateway: AuthGateway = {
+    signInWithGoogle: vi.fn(async () => null),
     watchUser: vi.fn((listener) => {
       onUserChange = listener
       return unsubscribe
@@ -43,6 +44,21 @@ function renderAuth() {
 afterEach(cleanup)
 
 describe('club login', () => {
+  it('lets the user try Google without entering a password and retry after an error', async () => {
+    const user = userEvent.setup()
+    const app = renderAuth()
+    app.restore(null)
+    vi.mocked(app.gateway.signInWithGoogle).mockResolvedValueOnce('not-configured')
+    const google = screen.getByRole('button', { name: 'Continuar con Google' })
+    await user.click(google)
+    expect((await screen.findByRole('alert')).textContent).toContain('Google')
+    expect(app.gateway.signIn).not.toHaveBeenCalled()
+    await user.click(google)
+    expect(app.gateway.signInWithGoogle).toHaveBeenCalledTimes(2)
+    app.restore(coach)
+    expect(screen.getByText(coach.email)).toBeTruthy()
+  })
+
   it('shows loading and restores an existing session without showing the form', () => {
     const app = renderAuth()
     expect(screen.getByRole('status').textContent).toContain('Comprobando')

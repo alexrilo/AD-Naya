@@ -12,6 +12,14 @@ const secretKey = readKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY')
 const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
 
 Deno.serve(createRegisterCoachHandler({
+  async googleEnabled() {
+    const response = await fetch(new URL('/auth/v1/settings', url), {
+      headers: { apikey: publishableKey }, signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) throw new Error('Cannot read Auth settings')
+    return (await response.json()).external?.google === true
+  },
+
   async authorize(token) {
     if (!url || !publishableKey) return 'unavailable'
     const client = createClient(url, publishableKey, {
@@ -33,7 +41,7 @@ Deno.serve(createRegisterCoachHandler({
     if (readiness.error || readiness.data !== true) return 'setup-required'
 
     const { data, error } = await admin.auth.admin.createUser({
-      email, password, email_confirm: true,
+      email, email_confirm: true, ...(password ? { password } : {}),
       app_metadata: { naya_coach: { name, registered_by: directorId } },
     })
     if (error?.code === 'email_exists' || error?.code === 'user_already_exists') return 'duplicate-email'

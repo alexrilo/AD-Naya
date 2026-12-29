@@ -26,7 +26,7 @@ export function createSupabaseTeamsGateway(client: SupabaseClient): TeamsGateway
         const body: { code?: string } | null = await response.json().catch(() => null)
         const code = body?.code
         if (code === 'invalid-name' || code === 'invalid-email' || code === 'invalid-password'
-          || code === 'duplicate-email' || code === 'setup-required') return code
+          || code === 'duplicate-email' || code === 'setup-required' || code === 'google-disabled') return code
         return 'unavailable'
       } catch {
         return 'unavailable'

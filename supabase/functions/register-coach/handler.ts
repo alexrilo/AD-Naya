@@ -3,6 +3,7 @@ import type { CoachCredentials, CoachRegistrationResult } from './registration.t
 
 type Authorization = { directorId: string } | 'forbidden' | 'unauthenticated' | 'unavailable'
 type Dependencies = {
+  googleEnabled: () => Promise<boolean>
   authorize: (token: string) => Promise<Authorization>
   createAccount: (directorId: string, input: CoachCredentials) => Promise<CoachRegistrationResult>
 }
@@ -18,6 +19,7 @@ const statusCodes: Record<CoachRegistrationResult, number> = {
   created: 201,
   'duplicate-email': 409,
   'setup-required': 503,
+  'google-disabled': 503,
   forbidden: 403,
   unauthenticated: 401,
   unavailable: 503,
@@ -30,7 +32,7 @@ function respond(code: CoachRegistrationResult) {
   return Response.json({ code }, { status: statusCodes[code], headers })
 }
 
-export function createRegisterCoachHandler({ authorize, createAccount }: Dependencies) {
+export function createRegisterCoachHandler({ authorize, createAccount, googleEnabled }: Dependencies) {
   return async (request: Request): Promise<Response> => {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (request.method !== 'POST') return new Response(null, { status: 405, headers })
@@ -44,6 +46,7 @@ export function createRegisterCoachHandler({ authorize, createAccount }: Depende
       const body: unknown = await request.json().catch(() => null)
       const input = validateCoachCredentials(body)
       if (typeof input === 'string') return respond(input)
+      if (input.google && !await googleEnabled()) return respond('google-disabled')
       return respond(await createAccount(authorization.directorId, input))
     } catch {
       return respond('unavailable')

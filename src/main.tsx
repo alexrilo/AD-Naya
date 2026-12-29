@@ -28,10 +28,10 @@ function configureGateways() {
 
   try {
     const callback = takeGmailReturn()
-    const supabase = createClient(url, key)
+    const supabase = createClient(url, key, { auth: { flowType: 'pkce' } })
     const roster = createSupabaseRosterGateway(supabase)
     return {
-      auth: createSupabaseAuthGateway(supabase.auth),
+      auth: createSupabaseAuthGateway(supabase.auth, url, key),
       teams: createSupabaseTeamsGateway(supabase),
       roster,
       alerts: createSupabaseMedicalAlerts(supabase),

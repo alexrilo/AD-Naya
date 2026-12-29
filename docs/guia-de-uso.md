@@ -11,13 +11,14 @@ Esta guía es para dirección deportiva y entrenadores. Puedes seguirla desde el
 
 ## Iniciar y cerrar sesión
 
-1. Abre Naya. Si estás probando en local, usa la dirección que muestra Vite, normalmente [http://127.0.0.1:5173/](http://127.0.0.1:5173/).
-2. Escribe el correo y la contraseña de tu cuenta del club. El icono del ojo permite mostrar u ocultar lo que has escrito.
-3. Pulsa **Iniciar sesión**. Si aparece un error de credenciales, revisa el correo y la contraseña y vuelve a intentarlo.
+Abre [AD Naya](https://ad-naya.pages.dev/) y usa el correo que registró el club.
+
+- **Con Google**, pulsa **Continuar con Google** y selecciona la cuenta que diste a dirección. Si no está registrada, elige otra o pide a dirección que compruebe el correo. Google no necesita acceso a tu buzón para iniciar sesión.
+- **Con contraseña**, escribe tu correo y la contraseña de la aplicación y pulsa **Iniciar sesión**. El icono del ojo permite comprobar la contraseña. Si el club todavía no ha activado Google, utiliza esta opción.
 
 Al entrar, verás **Equipos** si perteneces a la dirección deportiva o **Mis equipos** si eres entrenador. Puedes recargar la página y seguirás en tu cuenta. Para salir, pulsa **Cerrar sesión** en la cabecera.
 
-![Formulario de Naya con los campos de correo y contraseña](capturas/01-iniciar-sesion.png)
+![Acceso a Naya con Google o con correo y contraseña](capturas/01-iniciar-sesion.png)
 
 Si aparece **Acceso pendiente**, pide al club que asocie un perfil a tu cuenta y pulsa **Volver a comprobar**. Si ya puedes entrar en **Mis equipos** pero la lista está vacía, dirección debe asignarte a un equipo. Si aparece **Configuración de equipos pendiente**, consulta las instrucciones de instalación. [Activar equipos en Supabase](../README.md#activar-equipos-en-supabase)
 
@@ -57,11 +58,13 @@ Desmarcar a un entrenador le retira acceso a ese equipo. Cuando vuelva a cargar 
 ### Registrar un entrenador
 
 1. Inicia sesión como dirección deportiva y abre **Equipos → Registrar entrenador**.
-2. Introduce el **Nombre y apellidos**, el **Correo electrónico** y una **Contraseña inicial** de al menos 12 caracteres. Puedes usar **Mostrar contraseña** para comprobarla.
-3. Pulsa **Crear cuenta**. La cuenta queda disponible para iniciar sesión. Comunica el correo y la contraseña inicial al entrenador por un canal privado, ya que el alta no envía un correo automático.
+2. Introduce el **Nombre y apellidos** y el **Correo electrónico**. Confirma la dirección con el entrenador. Para que entre sin contraseña, marca **Acceso con Google**. Si Google aún no está activado o el entrenador prefiere usar contraseña, deja la casilla sin marcar y escribe una **Contraseña inicial** de al menos 12 caracteres.
+3. Pulsa **Crear cuenta**. El alta no envía correos automáticos. Indica al entrenador qué cuenta debe elegir al pulsar **Continuar con Google** o comunícale la contraseña inicial por un canal privado.
 4. Cuando aparezca **Entrenador registrado**, pulsa **Editar** en el equipo que deba gestionar, marca su nombre y pulsa **Guardar equipo**. Repite el paso por cada equipo adicional. Hasta que lo asignes, el entrenador verá **Mis equipos** vacío.
 
-![Formulario de alta de entrenadores con datos de ejemplo](capturas/20-registrar-entrenador.png)
+![Alta con Google sin contraseña inicial](capturas/37-alta-google.png)
+
+![Formulario de alta de entrenadores con contraseña](capturas/20-registrar-entrenador.png)
 
 ![Formulario en móvil con la contraseña oculta y datos de ejemplo](capturas/21-registrar-entrenador-movil.png)
 
